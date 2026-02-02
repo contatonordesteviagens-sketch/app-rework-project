@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle2, Circle, PartyPopper, Share2, PenSquare, UserCheck } from 'lucide-react';
+import { CheckCircle2, Circle, PartyPopper, Share2, PenSquare, UserCheck, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { XP_REWARDS } from '@/lib/gamification';
@@ -7,13 +7,14 @@ import { XP_REWARDS } from '@/lib/gamification';
 const OnboardingTutorial: React.FC = () => {
     const { profile } = useAuth();
     const [isOpen, setIsOpen] = useState(true);
+    const [isMinimized, setIsMinimized] = useState(true); // Default to minimized on mobile
 
     if (!profile || profile.level > 1 || !isOpen) return null;
 
-    // Basic checks (in a real app, these would be computed from DB)
+    // Basic checks
     const hasCompletedProfile = profile.bio && profile.profile_emoji !== '🧑‍💼';
-    const hasPosted = profile.completed_projects > 0; // Using this field as proxy for now
-    const hasShared = false; // Hard to track client-side without more state
+    const hasPosted = profile.completed_projects > 0;
+    const hasShared = false;
 
     const steps = [
         {
@@ -63,9 +64,21 @@ const OnboardingTutorial: React.FC = () => {
 
     if (completedCount === totalSteps) return null;
 
+    if (isMinimized) {
+        return (
+            <button
+                onClick={() => setIsMinimized(false)}
+                className="fixed bottom-20 right-4 z-40 bg-gradient-to-r from-accent to-purple-600 text-white p-3 rounded-full shadow-lg shadow-purple-500/30 hover:scale-110 transition-transform animate-in zoom-in duration-300"
+            >
+                <PartyPopper size={24} />
+                <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse" />
+            </button>
+        );
+    }
+
     return (
-        <div className="fixed bottom-20 right-4 z-40 animate-in slide-in-from-bottom-10 fade-in duration-700">
-            <div className="bg-card border border-accent/20 shadow-2xl rounded-2xl w-72 overflow-hidden">
+        <div className="fixed bottom-20 right-4 z-40 animate-in slide-in-from-bottom-5 fade-in duration-300">
+            <div className="bg-card border border-accent/20 shadow-2xl rounded-2xl w-72 overflow-hidden ring-1 ring-black/5">
                 {/* Header */}
                 <div className="bg-gradient-to-r from-accent to-purple-600 p-4 text-white flex justify-between items-start">
                     <div>
@@ -74,12 +87,22 @@ const OnboardingTutorial: React.FC = () => {
                         </h3>
                         <p className="text-xs opacity-90 mt-1">Ganhe XP e destaque seu perfil</p>
                     </div>
-                    <button
-                        onClick={() => setIsOpen(false)}
-                        className="text-white/70 hover:text-white"
-                    >
-                        ×
-                    </button>
+                    <div className="flex gap-2">
+                        <button
+                            onClick={() => setIsMinimized(true)}
+                            className="text-white/70 hover:text-white hover:bg-white/10 p-1 rounded transition-colors"
+                        >
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </button>
+                        <button
+                            onClick={() => setIsOpen(false)}
+                            className="text-white/70 hover:text-white hover:bg-white/10 p-1 rounded transition-colors"
+                        >
+                            <X size={16} strokeWidth={3} />
+                        </button>
+                    </div>
                 </div>
 
                 {/* Progress */}
@@ -91,7 +114,7 @@ const OnboardingTutorial: React.FC = () => {
                 </div>
 
                 {/* Steps */}
-                <div className="p-2">
+                <div className="p-2 max-h-[60vh] overflow-y-auto">
                     {steps.map((step) => (
                         <div
                             key={step.id}
@@ -106,7 +129,11 @@ const OnboardingTutorial: React.FC = () => {
 
                             <div className="flex-1 min-w-0">
                                 {step.link ? (
-                                    <Link to={step.link} className="block group">
+                                    <Link
+                                        to={step.link}
+                                        className="block group"
+                                        onClick={() => setIsMinimized(true)}
+                                    >
                                         <p className={`font-bold text-sm truncate ${step.done ? 'line-through text-muted-foreground' : 'text-foreground group-hover:text-accent'}`}>
                                             {step.label}
                                         </p>

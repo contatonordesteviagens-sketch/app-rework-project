@@ -101,6 +101,7 @@ const Layout: React.FC = () => {
               <NavLink
                 key={path}
                 to={path}
+                onClick={() => path === '/' && window.scrollTo({ top: 0, behavior: 'smooth' })}
                 className={`flex flex-col items-center justify-center h-full transition-all ${isActive(path) ? 'text-foreground' : 'text-muted-foreground/50'
                   }`}
               >

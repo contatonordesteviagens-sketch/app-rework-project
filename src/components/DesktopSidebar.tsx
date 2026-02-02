@@ -1,12 +1,24 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, PlusSquare, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 const DesktopSidebar: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { profile, signOut } = useAuth();
   const isActive = (path: string) => location.pathname === path;
+
+  const handleNavClick = (path: string, e: React.MouseEvent) => {
+    if (path === '/' && location.pathname === '/') {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else if (path === '/') {
+      setTimeout(() => {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }, 100);
+    }
+  };
 
   const navItems = [
     { path: '/', icon: Home, label: 'Início' },
@@ -33,6 +45,7 @@ const DesktopSidebar: React.FC = () => {
             <li key={path}>
               <Link
                 to={path}
+                onClick={(e) => handleNavClick(path, e)}
                 className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${isActive(path)
                   ? 'bg-secondary text-foreground font-bold'
                   : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'

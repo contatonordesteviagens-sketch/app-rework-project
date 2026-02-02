@@ -231,7 +231,7 @@ const HomeFeed: React.FC = () => {
       </div>
 
       {/* Feed Grid - responsive */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 p-4 md:p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 p-3 md:p-5">
         {filteredPosts.map((post) => (
           <PostCard
             key={post.id}
@@ -274,109 +274,111 @@ interface PostCardProps {
 }
 
 const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHighlight }) => {
+  const [expanded, setExpanded] = useState(false);
+  const descriptionLength = post.description?.length || 0;
+  const shouldTruncate = descriptionLength > 100;
+
   return (
-    <div className={`post-card ${post.is_highlighted ? 'post-card-highlighted' : ''}`}>
-      {/* Post Header */}
-      <div className="flex items-center justify-between px-4 py-3">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
-            🧑‍💼
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs font-bold leading-none">{post.profile_name || 'Usuário'}</span>
-            <span className="text-2xs text-muted-foreground font-medium">
-              {post.location} • {post.created_at ? new Date(post.created_at).toLocaleDateString('pt-BR') : 'Recentemen'}
-            </span>
-          </div>
+    <div className={`bg-card rounded-xl overflow-hidden border transition-all hover:shadow-md ${post.is_highlighted ? 'border-accent ring-1 ring-accent/20' : 'border-border'}`}>
+      {/* Highlight badge - positioned at top */}
+      {post.is_highlighted && (
+        <div className="flex items-center justify-center gap-1 px-3 py-1.5 brand-gradient-bg text-white text-2xs font-black uppercase tracking-tight">
+          <Zap size={10} fill="white" /> Destaque b2bico
         </div>
-        <button
-          onClick={onBookmark}
-          className="p-2 transition-transform active:scale-125"
-        >
-          <Bookmark
-            size={20}
-            className={`transition-colors ${isFavorited
-              ? 'text-foreground fill-foreground'
-              : 'text-muted-foreground/30'
-              }`}
-          />
-        </button>
-      </div>
+      )}
 
       {/* Post Body */}
-      <div className="px-5 py-6 bg-gradient-to-b from-card to-secondary/30 relative border-y border-border/50">
-        {/* Highlight badge */}
-        {post.is_highlighted && (
-          <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 px-4 py-1 brand-gradient-bg text-white rounded-full text-2xs font-black uppercase tracking-tighter shadow-lg">
-            <Zap size={10} fill="white" /> Destaque b2bico
-          </div>
-        )}
-
-        {/* Type badge */}
-        <div className={`absolute top-4 right-4 px-2.5 py-1 rounded-lg text-2xs font-black uppercase tracking-widest ${post.type === 'SERVICE'
-          ? 'bg-accent/10 text-accent'
-          : 'bg-success-light text-success'
-          }`}>
-          {post.type === 'SERVICE' ? 'Expert' : 'Vaga'}
-        </div>
-
-        <div className="mb-4">
-          <span className="text-2xs font-black text-accent uppercase tracking-widest block mb-1">
+      <div className="p-4">
+        {/* Header: Category + Type Badge */}
+        <div className="flex items-center justify-between gap-2 mb-3">
+          <span className="text-2xs font-black text-accent uppercase tracking-wide truncate flex-1">
             {getCategoryLabel(post.category)}
           </span>
-          <h3 className="text-lg font-black text-foreground leading-tight">
-            {post.type === 'SERVICE'
-              ? `Especialista em ${getCategoryLabel(post.category)}`
-              : post.title}
-          </h3>
+          <span className={`px-2 py-0.5 rounded text-2xs font-black uppercase shrink-0 ${post.type === 'SERVICE'
+            ? 'bg-accent/10 text-accent'
+            : 'bg-success-light text-success'
+            }`}>
+            {post.type === 'SERVICE' ? 'Expert' : 'Vaga'}
+          </span>
         </div>
 
-        <p className="text-xs text-muted-foreground line-clamp-3 mb-6 leading-relaxed">
-          {post.description}
-        </p>
+        {/* Title */}
+        <h3 className="text-sm md:text-base font-bold text-foreground leading-snug mb-2 line-clamp-2">
+          {post.type === 'SERVICE'
+            ? `Especialista em ${getCategoryLabel(post.category)}`
+            : post.title}
+        </h3>
 
-        <div className="flex items-center justify-between">
+        {/* Description - expandable */}
+        <div className="mb-3">
+          <p className={`text-xs text-muted-foreground leading-relaxed ${expanded ? '' : 'line-clamp-2'}`}>
+            {post.description}
+          </p>
+          {shouldTruncate && (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="text-xs font-bold text-accent hover:underline mt-1 transition-colors"
+            >
+              {expanded ? 'ver menos' : 'ver mais'}
+            </button>
+          )}
+        </div>
+
+        {/* Price and Rating Row */}
+        <div className="flex items-end justify-between mb-3 gap-2">
           <div className="flex flex-col">
-            <span className="text-2xs text-muted-foreground font-black uppercase">Valor Médio</span>
+            <span className="text-2xs text-muted-foreground font-bold uppercase">Valor Médio</span>
             <span className="text-lg font-black text-foreground">
               R$ {((post.type === 'SERVICE' ? post.price_min : post.budget) || 0).toLocaleString()}
             </span>
           </div>
 
           {post.type === 'SERVICE' && (
-            <div className="flex items-center gap-2">
-              {!post.is_highlighted && (
-                <button
-                  onClick={onHighlight}
-                  className="flex items-center gap-1 px-3 py-2 bg-accent/10 text-accent rounded-xl text-2xs font-black uppercase hover:bg-accent/20 transition-all border border-accent/20 shadow-sm"
-                >
-                  <Zap size={10} fill="currentColor" /> Destacar
-                </button>
-              )}
-              <div className="flex items-center gap-1 bg-warning-light px-2 py-1 rounded-lg border border-warning/20">
-                <Star size={10} className="text-warning fill-warning" />
-                <span className="text-2xs font-black text-warning-foreground">
-                  {post.rating}
-                </span>
-              </div>
+            <div className="flex items-center gap-1 bg-warning-light px-2 py-1 rounded">
+              <Star size={12} className="text-warning fill-warning" />
+              <span className="text-xs font-bold text-warning-foreground">
+                {post.rating || 0}
+              </span>
             </div>
           )}
         </div>
-      </div>
 
-      {/* Post Footer Actions */}
-      <div className="px-4 py-4 bg-card">
-        <div className="flex items-center justify-between mb-3">
-          <div className="flex gap-4 text-foreground">
-            <Heart size={22} className="cursor-pointer hover:text-destructive transition-colors" />
-            <Send size={22} className="cursor-pointer hover:text-accent transition-colors" />
+        {/* Actions Row */}
+        <div className="flex items-center justify-between pt-3 border-t border-border">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={onBookmark}
+              className="p-1.5 rounded hover:bg-secondary transition-colors"
+            >
+              <Heart
+                size={18}
+                className={`transition-colors ${isFavorited
+                  ? 'text-destructive fill-destructive'
+                  : 'text-muted-foreground hover:text-foreground'
+                  }`}
+              />
+            </button>
+            <button className="p-1.5 rounded hover:bg-secondary transition-colors">
+              <Send size={18} className="text-muted-foreground hover:text-foreground transition-colors" />
+            </button>
           </div>
+
           <ContactButtons
             whatsapp={post.profile_whatsapp}
             instagram={post.profile_instagram || post.instagram_handle}
             compact
           />
         </div>
+
+        {/* Highlight CTA for services without highlight */}
+        {post.type === 'SERVICE' && !post.is_highlighted && (
+          <button
+            onClick={onHighlight}
+            className="w-full mt-3 flex items-center justify-center gap-1.5 py-2 bg-secondary hover:bg-accent/10 text-muted-foreground hover:text-accent rounded-lg text-2xs font-bold uppercase transition-all border border-transparent hover:border-accent/20"
+          >
+            <Zap size={10} /> Destacar por 10 créditos
+          </button>
+        )}
       </div>
     </div>
   );

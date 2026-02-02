@@ -10,7 +10,7 @@ interface ConfirmModalProps {
     confirmJson?: string;
     confirmLabel?: string;
     cancelLabel?: string;
-    variant?: 'danger' | 'warning' | 'info';
+    variant?: 'danger' | 'warning' | 'info' | 'destructive';
 }
 
 const ConfirmModal: React.FC<ConfirmModalProps> = ({
@@ -27,7 +27,9 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
 
     const getVariantStyles = () => {
         switch (variant) {
-            case 'danger': return 'bg-destructive text-destructive-foreground hover:bg-destructive/90';
+            case 'danger':
+            case 'destructive':
+                return 'bg-destructive text-destructive-foreground hover:bg-destructive/90';
             case 'warning': return 'bg-warning text-warning-foreground hover:bg-warning/90';
             default: return 'bg-primary text-primary-foreground hover:bg-primary/90';
         }
@@ -40,7 +42,7 @@ const ConfirmModal: React.FC<ConfirmModalProps> = ({
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex flex-col items-center text-center gap-4">
-                    <div className={`p-4 rounded-full ${variant === 'danger' ? 'bg-destructive/10 text-destructive' : 'bg-warning/10 text-warning'}`}>
+                    <div className={`p-4 rounded-full ${variant === 'danger' || variant === 'destructive' ? 'bg-destructive/10 text-destructive' : 'bg-warning/10 text-warning'}`}>
                         <AlertTriangle size={32} />
                     </div>
 

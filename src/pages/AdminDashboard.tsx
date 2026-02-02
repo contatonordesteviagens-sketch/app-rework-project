@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Trash2, Ban, Shield, User, FileText } from 'lucide-react';
+import { Trash2, Ban, Shield, User, FileText, DollarSign } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 
@@ -16,7 +16,17 @@ const AdminDashboard: React.FC = () => {
         // Stats
         const { count: usersCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true });
         const { count: postsCount } = await supabase.from('posts').select('*', { count: 'exact', head: true });
-        setStats({ users: usersCount || 0, posts: postsCount || 0 });
+
+        // Revenue (Simulated based on verified profiles or manual logic for now)
+        // In a real scenario, we'd query the 'transactions' table.
+        // For MVP demo, lets assumes $10 per "Professional" user as a metric
+        const { count: proCount } = await supabase.from('profiles').select('*', { count: 'exact', head: true }).eq('type', 'PROFESSIONAL');
+
+        setStats({
+            users: usersCount || 0,
+            posts: postsCount || 0,
+            revenue: (proCount || 0) * 29.90 // Simulated value of R$ 29,90 per pro
+        });
 
         // Users
         const { data: users } = await supabase.from('profiles').select('*').order('created_at', { ascending: false }).limit(20);
@@ -73,6 +83,15 @@ const AdminDashboard: React.FC = () => {
                 <div className="bg-card border border-border p-6 rounded-xl shadow-sm">
                     <p className="text-muted-foreground font-bold uppercase text-xs">Total Posts</p>
                     <p className="text-4xl font-black text-accent mt-2">{stats.posts}</p>
+                </div>
+                <div className="bg-card border border-border p-6 rounded-xl shadow-sm relative overflow-hidden group">
+                    <div className="absolute right-0 top-0 p-3 opacity-10 group-hover:opacity-20 transition-opacity">
+                        <DollarSign size={64} />
+                    </div>
+                    <p className="text-muted-foreground font-bold uppercase text-xs">Receita Estimada</p>
+                    <p className="text-4xl font-black text-green-500 mt-2">
+                        R$ {((stats as any).revenue || 0).toFixed(2)}
+                    </p>
                 </div>
             </div>
 

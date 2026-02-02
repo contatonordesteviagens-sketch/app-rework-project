@@ -12,7 +12,6 @@ const Layout: React.FC = () => {
   const navItems = [
     { path: '/', icon: Home, label: 'Início' },
     { path: '/create', icon: PlusSquare, label: 'Criar' },
-    { path: '/messages', icon: MessageSquare, label: 'Chat' },
     { path: '/profile', icon: User, label: 'Perfil' },
   ];
 

@@ -11,7 +11,6 @@ const DesktopSidebar: React.FC = () => {
   const navItems = [
     { path: '/', icon: Home, label: 'Início' },
     { path: '/create', icon: PlusSquare, label: 'Criar' },
-    { path: '/messages', icon: MessageSquare, label: 'Mensagens' },
     { path: '/profile', icon: User, label: 'Perfil' },
   ];
 
@@ -35,8 +34,8 @@ const DesktopSidebar: React.FC = () => {
               <Link
                 to={path}
                 className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${isActive(path)
-                    ? 'bg-secondary text-foreground font-bold'
-                    : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+                  ? 'bg-secondary text-foreground font-bold'
+                  : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
                   }`}
               >
                 <Icon

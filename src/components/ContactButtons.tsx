@@ -5,7 +5,6 @@ import ContactGuard from './ContactGuard';
 interface ContactButtonsProps {
   whatsapp?: string;
   instagram?: string;
-  onChat?: () => void;
   compact?: boolean;
 }
 

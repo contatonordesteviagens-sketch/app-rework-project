@@ -9,7 +9,6 @@ import HomeFeed from "@/components/HomeFeed";
 import ProfileView from "@/components/ProfileView";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
-import ChatPage from "@/components/chat/ChatPage";
 
 const queryClient = new QueryClient();
 
@@ -41,10 +40,6 @@ function AppRoutes() {
         <Route
           path="create"
           element={user ? <CreatePost /> : <Navigate to="/auth" replace />}
-        />
-        <Route
-          path="messages"
-          element={user ? <ChatPage /> : <Navigate to="/auth" replace />}
         />
 
         <Route path="*" element={<Navigate to="/" replace />} />

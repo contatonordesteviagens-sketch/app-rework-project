@@ -7,7 +7,6 @@ import {
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { usePosts, getCategoryLabel, CATEGORY_OPTIONS, DbPost } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
-import { useChat } from '@/hooks/useChat';
 import { useAuth } from '@/hooks/useAuth';
 import ContactButtons from './ContactButtons';
 
@@ -23,7 +22,6 @@ const HomeFeed: React.FC = () => {
   const { profile, updateProfile } = useAuth();
   const { posts, isLoading, fetchPosts, highlightPost } = usePosts();
   const { isFavorited, toggleFavorite } = useFavorites();
-  const { startConversation } = useChat();
 
   const [filters, setFilters] = useState<FilterState>({
     search: '',
@@ -147,8 +145,8 @@ const HomeFeed: React.FC = () => {
           <button
             onClick={() => setShowFilters(!showFilters)}
             className={`p-2 rounded-xl transition-all ${showFilters
-                ? 'bg-foreground text-background'
-                : 'bg-secondary text-muted-foreground'
+              ? 'bg-foreground text-background'
+              : 'bg-secondary text-muted-foreground'
               }`}
           >
             <SlidersHorizontal size={18} />
@@ -189,8 +187,8 @@ const HomeFeed: React.FC = () => {
                 <button
                   onClick={() => setFilters({ ...filters, type: 'SERVICE' })}
                   className={`flex-1 py-2 rounded-lg text-2xs font-bold uppercase transition-all ${filters.type === 'SERVICE'
-                      ? 'bg-foreground text-background'
-                      : 'bg-card border border-border text-muted-foreground'
+                    ? 'bg-foreground text-background'
+                    : 'bg-card border border-border text-muted-foreground'
                     }`}
                 >
                   Serviços
@@ -198,8 +196,8 @@ const HomeFeed: React.FC = () => {
                 <button
                   onClick={() => setFilters({ ...filters, type: 'OPPORTUNITY' })}
                   className={`flex-1 py-2 rounded-lg text-2xs font-bold uppercase transition-all ${filters.type === 'OPPORTUNITY'
-                      ? 'bg-foreground text-background'
-                      : 'bg-card border border-border text-muted-foreground'
+                    ? 'bg-foreground text-background'
+                    : 'bg-card border border-border text-muted-foreground'
                     }`}
                 >
                   Vagas
@@ -297,8 +295,8 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
           <Bookmark
             size={20}
             className={`transition-colors ${isFavorited
-                ? 'text-foreground fill-foreground'
-                : 'text-muted-foreground/30'
+              ? 'text-foreground fill-foreground'
+              : 'text-muted-foreground/30'
               }`}
           />
         </button>
@@ -315,8 +313,8 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
 
         {/* Type badge */}
         <div className={`absolute top-4 right-4 px-2.5 py-1 rounded-lg text-2xs font-black uppercase tracking-widest ${post.type === 'SERVICE'
-            ? 'bg-accent/10 text-accent'
-            : 'bg-success-light text-success'
+          ? 'bg-accent/10 text-accent'
+          : 'bg-success-light text-success'
           }`}>
           {post.type === 'SERVICE' ? 'Expert' : 'Vaga'}
         </div>

@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { 
-  Heart, MessageCircle, Send, Bookmark, Star, Search, 
-  SlidersHorizontal, X, ChevronRight, Zap, RefreshCw, Loader2 
+import {
+  Heart, MessageCircle, Send, Bookmark, Star, Search,
+  SlidersHorizontal, X, ChevronRight, Zap, RefreshCw, Loader2
 } from 'lucide-react';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { usePosts, getCategoryLabel, CATEGORY_OPTIONS, DbPost } from '@/hooks/usePosts';
@@ -57,7 +57,7 @@ const HomeFeed: React.FC = () => {
       showToast('❌ Créditos insuficientes para destacar!');
       return;
     }
-    
+
     const { error } = await highlightPost(postId);
     if (!error) {
       await updateProfile({ credits: profile.credits - COST });
@@ -81,11 +81,11 @@ const HomeFeed: React.FC = () => {
 
   const filteredPosts = useMemo(() => {
     return posts.filter(post => {
-      const matchSearch = post.description.toLowerCase().includes(filters.search.toLowerCase()) || 
-                          (post.type === 'OPPORTUNITY' && post.title?.toLowerCase().includes(filters.search.toLowerCase()));
+      const matchSearch = post.description.toLowerCase().includes(filters.search.toLowerCase()) ||
+        (post.type === 'OPPORTUNITY' && post.title?.toLowerCase().includes(filters.search.toLowerCase()));
       const matchCat = !filters.category || post.category === filters.category;
       const matchType = filters.type === 'ALL' || post.type === filters.type;
-      
+
       const price = post.type === 'SERVICE' ? post.price_min : post.budget;
       const matchPrice = price <= filters.maxPrice;
 
@@ -102,14 +102,14 @@ const HomeFeed: React.FC = () => {
   }
 
   return (
-    <div 
+    <div
       ref={containerRef}
       className="flex flex-col animate-in relative min-h-screen overflow-y-auto"
     >
       {/* Pull to Refresh Indicator */}
-      <div 
+      <div
         className="absolute left-0 right-0 flex justify-center pointer-events-none z-50 md:hidden"
-        style={{ 
+        style={{
           top: -40,
           transform: `translateY(${Math.min(pullDistance, 80)}px)`,
           opacity: pullDistance > 20 ? 1 : 0,
@@ -120,7 +120,7 @@ const HomeFeed: React.FC = () => {
           <RefreshCw size={20} className="text-accent" />
         </div>
       </div>
-      
+
       {/* Toast Notification */}
       {notification && (
         <div className="fixed top-16 md:top-20 left-1/2 -translate-x-1/2 z-[100] w-[90%] max-w-xs bg-foreground/90 backdrop-blur-md text-background px-5 py-3 rounded-2xl shadow-2xl flex items-center justify-between slide-in-from-top">
@@ -136,21 +136,20 @@ const HomeFeed: React.FC = () => {
         <div className="flex gap-2 mb-3">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
-            <input 
-              type="text" 
+            <input
+              type="text"
               placeholder="O que você procura hoje?"
               className="w-full pl-9 pr-4 py-2 bg-secondary rounded-xl text-xs input-focus"
               value={filters.search}
-              onChange={(e) => setFilters({...filters, search: e.target.value})}
+              onChange={(e) => setFilters({ ...filters, search: e.target.value })}
             />
           </div>
-          <button 
+          <button
             onClick={() => setShowFilters(!showFilters)}
-            className={`p-2 rounded-xl transition-all ${
-              showFilters 
-                ? 'bg-foreground text-background' 
+            className={`p-2 rounded-xl transition-all ${showFilters
+                ? 'bg-foreground text-background'
                 : 'bg-secondary text-muted-foreground'
-            }`}
+              }`}
           >
             <SlidersHorizontal size={18} />
           </button>
@@ -164,46 +163,44 @@ const HomeFeed: React.FC = () => {
                 <label className="text-2xs font-black uppercase text-muted-foreground">
                   Preço Máximo: <span className="text-foreground">R$ {filters.maxPrice.toLocaleString()}</span>
                 </label>
-                <button 
-                  onClick={() => setFilters({...filters, maxPrice: 20000})} 
+                <button
+                  onClick={() => setFilters({ ...filters, maxPrice: 20000 })}
                   className="text-2xs font-bold text-accent underline"
                 >
                   Limpar
                 </button>
               </div>
-              <input 
-                type="range" 
-                min="0" 
-                max="20000" 
+              <input
+                type="range"
+                min="0"
+                max="20000"
                 step="500"
                 value={filters.maxPrice}
-                onChange={(e) => setFilters({...filters, maxPrice: parseInt(e.target.value)})}
+                onChange={(e) => setFilters({ ...filters, maxPrice: parseInt(e.target.value) })}
                 className="w-full h-1.5 bg-border rounded-lg appearance-none cursor-pointer accent-accent"
               />
               <div className="flex justify-between text-2xs font-bold text-muted-foreground">
                 <span>R$ 0</span>
                 <span>R$ 20.000+</span>
               </div>
-              
+
               {/* Type filter buttons */}
               <div className="flex gap-2">
-                <button 
-                  onClick={() => setFilters({...filters, type: 'SERVICE'})}
-                  className={`flex-1 py-2 rounded-lg text-2xs font-bold uppercase transition-all ${
-                    filters.type === 'SERVICE' 
-                      ? 'bg-foreground text-background' 
+                <button
+                  onClick={() => setFilters({ ...filters, type: 'SERVICE' })}
+                  className={`flex-1 py-2 rounded-lg text-2xs font-bold uppercase transition-all ${filters.type === 'SERVICE'
+                      ? 'bg-foreground text-background'
                       : 'bg-card border border-border text-muted-foreground'
-                  }`}
+                    }`}
                 >
                   Serviços
                 </button>
-                <button 
-                  onClick={() => setFilters({...filters, type: 'OPPORTUNITY'})}
-                  className={`flex-1 py-2 rounded-lg text-2xs font-bold uppercase transition-all ${
-                    filters.type === 'OPPORTUNITY' 
-                      ? 'bg-foreground text-background' 
+                <button
+                  onClick={() => setFilters({ ...filters, type: 'OPPORTUNITY' })}
+                  className={`flex-1 py-2 rounded-lg text-2xs font-bold uppercase transition-all ${filters.type === 'OPPORTUNITY'
+                      ? 'bg-foreground text-background'
                       : 'bg-card border border-border text-muted-foreground'
-                  }`}
+                    }`}
                 >
                   Vagas
                 </button>
@@ -214,16 +211,16 @@ const HomeFeed: React.FC = () => {
 
         {/* Category Pills */}
         <div className="flex gap-2 overflow-x-auto hide-scrollbar">
-          <button 
-            onClick={() => setFilters({...filters, category: '', type: 'ALL'})}
+          <button
+            onClick={() => setFilters({ ...filters, category: '', type: 'ALL' })}
             className={`category-pill ${!filters.category ? 'bg-foreground text-background border-foreground' : 'category-pill-inactive'}`}
           >
             Tudo
           </button>
           {CATEGORY_OPTIONS.map(({ value, label }) => (
-            <button 
+            <button
               key={value}
-              onClick={() => setFilters({...filters, category: value})}
+              onClick={() => setFilters({ ...filters, category: value })}
               className={`category-pill ${filters.category === value ? 'category-pill-active' : 'category-pill-inactive'}`}
             >
               {label}
@@ -256,8 +253,8 @@ const HomeFeed: React.FC = () => {
                 {posts.length === 0 ? 'Nenhum post ainda' : 'Nenhum resultado'}
               </p>
               <p className="text-xs text-muted-foreground">
-                {posts.length === 0 
-                  ? 'Seja o primeiro a publicar!' 
+                {posts.length === 0
+                  ? 'Seja o primeiro a publicar!'
                   : 'Tente ajustar seus filtros de preço ou categoria.'}
               </p>
             </div>
@@ -283,14 +280,8 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
       {/* Post Header */}
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full p-[2px] instagram-gradient">
-            <div className="w-full h-full rounded-full bg-card p-[1px]">
-              <img 
-                src={post.profile_avatar || `https://ui-avatars.com/api/?name=${post.profile_name || 'User'}&background=8B5CF6&color=fff`}
-                className="w-full h-full rounded-full object-cover" 
-                alt="User" 
-              />
-            </div>
+          <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
+            {post.profile_emoji || '🧑‍💼'}
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold leading-none">{post.profile_name || 'Usuário'}</span>
@@ -299,17 +290,16 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
             </span>
           </div>
         </div>
-        <button 
-          onClick={onBookmark} 
+        <button
+          onClick={onBookmark}
           className="p-2 transition-transform active:scale-125"
         >
-          <Bookmark 
-            size={20} 
-            className={`transition-colors ${
-              isFavorited 
-                ? 'text-foreground fill-foreground' 
+          <Bookmark
+            size={20}
+            className={`transition-colors ${isFavorited
+                ? 'text-foreground fill-foreground'
                 : 'text-muted-foreground/30'
-            }`} 
+              }`}
           />
         </button>
       </div>
@@ -322,13 +312,12 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
             <Zap size={10} fill="white" /> Destaque b2bico
           </div>
         )}
-        
+
         {/* Type badge */}
-        <div className={`absolute top-4 right-4 px-2.5 py-1 rounded-lg text-2xs font-black uppercase tracking-widest ${
-          post.type === 'SERVICE' 
-            ? 'bg-accent/10 text-accent' 
+        <div className={`absolute top-4 right-4 px-2.5 py-1 rounded-lg text-2xs font-black uppercase tracking-widest ${post.type === 'SERVICE'
+            ? 'bg-accent/10 text-accent'
             : 'bg-success-light text-success'
-        }`}>
+          }`}>
           {post.type === 'SERVICE' ? 'Expert' : 'Vaga'}
         </div>
 
@@ -337,8 +326,8 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
             {getCategoryLabel(post.category)}
           </span>
           <h3 className="text-lg font-black text-foreground leading-tight">
-            {post.type === 'SERVICE' 
-              ? `Especialista em ${getCategoryLabel(post.category)}` 
+            {post.type === 'SERVICE'
+              ? `Especialista em ${getCategoryLabel(post.category)}`
               : post.title}
           </h3>
         </div>
@@ -354,11 +343,11 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
               R$ {(post.type === 'SERVICE' ? post.price_min : post.budget).toLocaleString()}
             </span>
           </div>
-          
+
           {post.type === 'SERVICE' && (
             <div className="flex items-center gap-2">
               {!post.is_highlighted && (
-                <button 
+                <button
                   onClick={onHighlight}
                   className="flex items-center gap-1 px-3 py-2 bg-accent/10 text-accent rounded-xl text-2xs font-black uppercase hover:bg-accent/20 transition-all border border-accent/20 shadow-sm"
                 >
@@ -381,9 +370,9 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
         <div className="flex items-center justify-between mb-3">
           <div className="flex gap-4 text-foreground">
             <Heart size={22} className="cursor-pointer hover:text-destructive transition-colors" />
-            <MessageCircle 
-              size={22} 
-              className="cursor-pointer hover:text-accent transition-colors" 
+            <MessageCircle
+              size={22}
+              className="cursor-pointer hover:text-accent transition-colors"
               onClick={onStartChat}
             />
             <Send size={22} className="cursor-pointer hover:text-accent transition-colors" />
@@ -395,7 +384,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
             compact
           />
         </div>
-        <button 
+        <button
           onClick={onStartChat}
           className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-2xl text-xs font-black hover:opacity-90 transition-all active:scale-95 shadow-md"
         >

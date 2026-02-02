@@ -105,13 +105,9 @@ const Layout: React.FC = () => {
                   }`}
               >
                 {path === '/profile' ? (
-                  <div className={`w-7 h-7 rounded-full border-2 p-[1px] ${isActive(path) ? 'border-foreground' : 'border-transparent'
+                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-lg ${isActive(path) ? 'bg-accent/20 border-2 border-accent' : 'bg-secondary'
                     }`}>
-                    <img
-                      src={profile?.avatar || `https://ui-avatars.com/api/?name=${profile?.name || 'U'}&background=8B5CF6&color=fff`}
-                      className="w-full h-full rounded-full object-cover"
-                      alt="Profile"
-                    />
+                    {profile?.profile_emoji || '🧑‍💼'}
                   </div>
                 ) : path === '/create' ? (
                   <div className={`p-2 rounded-xl transition-all ${isActive(path)

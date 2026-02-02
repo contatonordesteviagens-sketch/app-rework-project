@@ -34,14 +34,13 @@ const DesktopSidebar: React.FC = () => {
             <li key={path}>
               <Link
                 to={path}
-                className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${
-                  isActive(path)
+                className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${isActive(path)
                     ? 'bg-secondary text-foreground font-bold'
                     : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
-                }`}
+                  }`}
               >
-                <Icon 
-                  size={24} 
+                <Icon
+                  size={24}
                   strokeWidth={isActive(path) ? 2.5 : 2}
                   className={isActive(path) ? 'text-accent' : ''}
                 />
@@ -66,12 +65,8 @@ const DesktopSidebar: React.FC = () => {
 
         {/* User info */}
         <div className="flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors">
-          <div className="w-10 h-10 rounded-full p-[2px] instagram-gradient">
-            <img 
-              src={profile?.avatar || `https://ui-avatars.com/api/?name=${profile?.name || 'U'}&background=8B5CF6&color=fff`}
-              className="w-full h-full rounded-full border-2 border-card object-cover" 
-              alt={profile?.name || 'User'} 
-            />
+          <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
+            {profile?.profile_emoji || '🧑‍💼'}
           </div>
           <div className="flex-1 min-w-0">
             <p className="text-sm font-bold truncate">{profile?.name || 'Usuário'}</p>

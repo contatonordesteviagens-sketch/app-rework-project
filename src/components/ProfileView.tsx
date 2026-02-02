@@ -1,17 +1,15 @@
-import React, { useRef, useState } from 'react';
-import { Settings, Grid, Tag, Bookmark, Camera, Loader2 } from 'lucide-react';
+import React, { useState } from 'react';
+import { Settings, Grid, Tag, Bookmark } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, getCategoryLabel } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
-import { supabase } from '@/integrations/supabase/client';
+import EmojiPicker from './EmojiPicker';
 
 const ProfileView: React.FC = () => {
   const { profile, updateProfile } = useAuth();
   const { posts } = usePosts();
   const { favorites } = useFavorites();
-  
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [isUploading, setIsUploading] = useState(false);
+
   const [activeTab, setActiveTab] = useState<'posts' | 'tagged' | 'saved'>('posts');
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState({
@@ -19,44 +17,16 @@ const ProfileView: React.FC = () => {
     bio: profile?.bio || '',
     location: profile?.location || '',
     instagram_handle: profile?.instagram_handle || '',
-    whatsapp: profile?.whatsapp || ''
+    whatsapp: profile?.whatsapp || '',
+    profile_emoji: profile?.profile_emoji || '🧑‍💼'
   });
 
   const userPosts = posts.filter(p => p.user_id === profile?.user_id);
   const savedPosts = posts.filter(p => favorites.includes(p.id));
 
-  const handleAvatarClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file || !profile) return;
-
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Arquivo muito grande. Máximo: 5MB');
-      return;
-    }
-
-    setIsUploading(true);
-    try {
-      // For now, convert to base64 (in production, would upload to storage)
-      const reader = new FileReader();
-      reader.onloadend = async () => {
-        const dataUrl = reader.result as string;
-        await updateProfile({ avatar: dataUrl });
-        setIsUploading(false);
-      };
-      reader.readAsDataURL(file);
-    } catch (error) {
-      console.error('Error uploading avatar:', error);
-      alert('Erro ao atualizar foto');
-      setIsUploading(false);
-    } finally {
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
+  const handleEmojiSelect = (emoji: string) => {
+    if (isEditing) {
+      setEditData({ ...editData, profile_emoji: emoji });
     }
   };
 
@@ -69,15 +39,6 @@ const ProfileView: React.FC = () => {
 
   return (
     <div className="flex flex-col animate-in">
-      {/* Hidden file input */}
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-
       {/* Profile Header - Responsive */}
       <div className="px-5 py-6 md:px-8 md:py-8">
         {/* Desktop layout: horizontal */}
@@ -85,31 +46,18 @@ const ProfileView: React.FC = () => {
           {/* Avatar section */}
           <div className="flex items-center justify-between w-full md:w-auto mb-6 md:mb-0">
             <div className="relative">
-              <div 
-                className="w-20 h-20 md:w-36 md:h-36 rounded-full p-1 instagram-gradient cursor-pointer group"
-                onClick={handleAvatarClick}
-              >
-                <img 
-                  src={profile.avatar || `https://ui-avatars.com/api/?name=${profile.name}&background=8B5CF6&color=fff`}
-                  className={`w-full h-full rounded-full border-2 border-card object-cover transition-opacity ${
-                    isUploading ? 'opacity-50' : 'group-hover:opacity-80'
-                  }`}
-                  alt="Profile" 
+              {isEditing ? (
+                <EmojiPicker
+                  selectedEmoji={editData.profile_emoji}
+                  onEmojiSelect={handleEmojiSelect}
                 />
-                {/* Camera overlay */}
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <div className="p-2 bg-foreground/80 rounded-full">
-                    <Camera size={20} className="text-background" />
-                  </div>
-                </div>
-              </div>
-              {isUploading && (
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <Loader2 size={24} className="animate-spin text-accent" />
+              ) : (
+                <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-secondary border-2 border-accent flex items-center justify-center text-5xl md:text-6xl">
+                  {profile.profile_emoji || '🧑‍💼'}
                 </div>
               )}
             </div>
-             
+
             {/* Stats - visible on mobile next to avatar */}
             <div className="flex gap-6 md:hidden">
               <div className="flex flex-col items-center">
@@ -152,13 +100,13 @@ const ProfileView: React.FC = () => {
                   type="text"
                   placeholder="Nome"
                   value={editData.name}
-                  onChange={(e) => setEditData({...editData, name: e.target.value})}
+                  onChange={(e) => setEditData({ ...editData, name: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
                 <textarea
                   placeholder="Bio"
                   value={editData.bio}
-                  onChange={(e) => setEditData({...editData, bio: e.target.value})}
+                  onChange={(e) => setEditData({ ...editData, bio: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm resize-none"
                   rows={2}
                 />
@@ -166,21 +114,21 @@ const ProfileView: React.FC = () => {
                   type="text"
                   placeholder="Localização"
                   value={editData.location}
-                  onChange={(e) => setEditData({...editData, location: e.target.value})}
+                  onChange={(e) => setEditData({ ...editData, location: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
                 <input
                   type="text"
                   placeholder="@instagram"
                   value={editData.instagram_handle}
-                  onChange={(e) => setEditData({...editData, instagram_handle: e.target.value})}
+                  onChange={(e) => setEditData({ ...editData, instagram_handle: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
                 <input
                   type="text"
                   placeholder="WhatsApp (com DDD)"
                   value={editData.whatsapp}
-                  onChange={(e) => setEditData({...editData, whatsapp: e.target.value})}
+                  onChange={(e) => setEditData({ ...editData, whatsapp: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
               </div>
@@ -203,13 +151,13 @@ const ProfileView: React.FC = () => {
             <div className="flex gap-2 w-full md:w-auto">
               {isEditing ? (
                 <>
-                  <button 
+                  <button
                     onClick={handleSaveProfile}
                     className="flex-1 md:flex-none md:px-8 py-2 bg-accent text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-colors"
                   >
                     Salvar
                   </button>
-                  <button 
+                  <button
                     onClick={() => setIsEditing(false)}
                     className="flex-1 md:flex-none md:px-8 py-2 bg-secondary rounded-lg text-sm font-semibold text-foreground hover:bg-border transition-colors"
                   >
@@ -218,14 +166,15 @@ const ProfileView: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <button 
+                  <button
                     onClick={() => {
                       setEditData({
                         name: profile.name,
                         bio: profile.bio,
                         location: profile.location,
                         instagram_handle: profile.instagram_handle,
-                        whatsapp: profile.whatsapp
+                        whatsapp: profile.whatsapp,
+                        profile_emoji: profile.profile_emoji || '🧑‍💼'
                       });
                       setIsEditing(true);
                     }}
@@ -245,19 +194,19 @@ const ProfileView: React.FC = () => {
 
       {/* Tab navigation */}
       <div className="flex border-t border-border">
-        <button 
+        <button
           onClick={() => setActiveTab('posts')}
           className={`flex-1 py-3 flex justify-center ${activeTab === 'posts' ? 'border-b-2 border-foreground' : ''}`}
         >
           <Grid size={22} className={activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'} />
         </button>
-        <button 
+        <button
           onClick={() => setActiveTab('tagged')}
           className={`flex-1 py-3 flex justify-center ${activeTab === 'tagged' ? 'border-b-2 border-foreground' : ''}`}
         >
           <Tag size={22} className={activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'} />
         </button>
-        <button 
+        <button
           onClick={() => setActiveTab('saved')}
           className={`flex-1 py-3 flex justify-center ${activeTab === 'saved' ? 'border-b-2 border-foreground' : ''}`}
         >

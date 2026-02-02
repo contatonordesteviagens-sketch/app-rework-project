@@ -1,0 +1,187 @@
+import { useState, useEffect, useCallback } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from './useAuth';
+
+export interface DbPost {
+  id: string;
+  user_id: string;
+  type: 'SERVICE' | 'OPPORTUNITY';
+  category: string;
+  location: string;
+  description: string;
+  years_experience: number;
+  price_min: number;
+  price_max: number;
+  instagram_handle: string;
+  ranking: number;
+  rating: number;
+  title: string;
+  budget: number;
+  is_highlighted: boolean;
+  created_at: string;
+  updated_at: string;
+  // Joined profile data
+  profile_name?: string;
+  profile_username?: string;
+  profile_avatar?: string;
+  profile_whatsapp?: string;
+  profile_instagram?: string;
+}
+
+// Category display names mapping
+const CATEGORY_LABELS: Record<string, string> = {
+  VIDEO_EDITOR: 'Editor de Vídeo',
+  TRAFFIC_MANAGER: 'Gestor de Tráfego',
+  COPYWRITER: 'Copywriter',
+  WRITER: 'Redator',
+  INFLUENCER: 'Influenciador',
+  UGC: 'UGC Creator',
+  AI_AUTOMATION: 'Automação IA',
+  SOCIAL_MEDIA: 'Gestão de Redes Sociais',
+  SAC_20: 'Monitoramento/SAC 2.0',
+  GOOGLE_ADS: 'Google Ads',
+  EMAIL_MARKETING: 'E-mail Marketing',
+  DESIGN_GRAPHIC: 'Design Gráfico',
+  SITES_LP: 'Criação de Sites/LP',
+  APP_DEV: 'Desenvolvimento de Apps',
+  DIGITAL_ANALYTICS: 'Digital Analytics'
+};
+
+export const getCategoryLabel = (category: string) => CATEGORY_LABELS[category] || category;
+
+export const CATEGORY_OPTIONS = Object.entries(CATEGORY_LABELS).map(([value, label]) => ({
+  value,
+  label
+}));
+
+export function usePosts() {
+  const { user } = useAuth();
+  const [posts, setPosts] = useState<DbPost[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchPosts = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    // Fetch posts
+    const { data: postsData, error: fetchError } = await supabase
+      .from('posts')
+      .select('*')
+      .order('is_highlighted', { ascending: false })
+      .order('created_at', { ascending: false });
+
+    if (fetchError) {
+      console.error('Error fetching posts:', fetchError);
+      setError(fetchError.message);
+      setIsLoading(false);
+      return;
+    }
+
+    // Fetch profiles for all posts
+    const userIds = [...new Set(postsData?.map(p => p.user_id) || [])];
+    const { data: profilesData } = await supabase
+      .from('profiles')
+      .select('user_id, name, username, avatar, whatsapp, instagram_handle')
+      .in('user_id', userIds);
+
+    const profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
+
+    const enrichedPosts: DbPost[] = (postsData || []).map(post => {
+      const profile = profilesMap.get(post.user_id);
+      return {
+        ...post,
+        type: post.type as 'SERVICE' | 'OPPORTUNITY',
+        profile_name: profile?.name,
+        profile_username: profile?.username,
+        profile_avatar: profile?.avatar,
+        profile_whatsapp: profile?.whatsapp,
+        profile_instagram: profile?.instagram_handle
+      };
+    });
+
+    setPosts(enrichedPosts);
+    setIsLoading(false);
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchPosts();
+    }
+  }, [user, fetchPosts]);
+
+  const createPost = async (postData: {
+    type: 'SERVICE' | 'OPPORTUNITY';
+    category: string;
+    location?: string;
+    description: string;
+    years_experience?: number;
+    price_min?: number;
+    price_max?: number;
+    instagram_handle?: string;
+    title?: string;
+    budget?: number;
+  }) => {
+    if (!user) return { data: null, error: new Error('Not authenticated') };
+
+    const { data, error } = await supabase
+      .from('posts')
+      .insert({
+        user_id: user.id,
+        type: postData.type,
+        category: postData.category as any,
+        location: postData.location || 'Remoto',
+        description: postData.description,
+        years_experience: postData.years_experience || 0,
+        price_min: postData.price_min || 0,
+        price_max: postData.price_max || 0,
+        instagram_handle: postData.instagram_handle || '',
+        title: postData.title || '',
+        budget: postData.budget || 0
+      })
+      .select()
+      .single();
+
+    if (!error) {
+      await fetchPosts();
+    }
+
+    return { data, error };
+  };
+
+  const highlightPost = async (postId: string) => {
+    const { error } = await supabase
+      .from('posts')
+      .update({ is_highlighted: true })
+      .eq('id', postId);
+
+    if (!error) {
+      await fetchPosts();
+    }
+
+    return { error };
+  };
+
+  const deletePost = async (postId: string) => {
+    const { error } = await supabase
+      .from('posts')
+      .delete()
+      .eq('id', postId);
+
+    if (!error) {
+      await fetchPosts();
+    }
+
+    return { error };
+  };
+
+  return {
+    posts,
+    isLoading,
+    error,
+    fetchPosts,
+    createPost,
+    highlightPost,
+    deletePost
+  };
+}

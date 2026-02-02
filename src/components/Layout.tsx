@@ -24,9 +24,9 @@ const Layout: React.FC = () => {
       {/* Main content area */}
       <div className="flex-1 flex flex-col max-w-full md:max-w-none">
         {/* Mobile Header - hidden on desktop */}
-        <header className="md:hidden sticky top-0 z-50 bg-red-600/90 backdrop-blur-md border-b border-border px-4 py-3 flex justify-between items-center h-16 safe-top shadow-sm text-white">
-          <Link to="/" className="text-3xl font-black tracking-tighter italic drop-shadow-sm">
-            TESTE <span className="text-2xl not-italic">👀</span>
+        <header className="md:hidden sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border px-4 py-3 flex justify-between items-center h-16 safe-top shadow-sm">
+          <Link to="/" className="text-3xl font-black tracking-tighter italic brand-gradient-text drop-shadow-sm">
+            b2bico <span className="text-2xl not-italic">🚀</span>
           </Link>
           <div className="flex items-center gap-3">
             {profile ? (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, Link, NavLink, useLocation } from 'react-router-dom';
+import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { Home, PlusSquare, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import DesktopSidebar from './DesktopSidebar';
@@ -7,6 +7,7 @@ import OnboardingTutorial from './OnboardingTutorial';
 
 const Layout: React.FC = () => {
   const location = useLocation();
+  const navigate = useNavigate();
   const { profile, signOut } = useAuth();
   const isActive = (path: string) => location.pathname === path;
 
@@ -101,7 +102,16 @@ const Layout: React.FC = () => {
               <NavLink
                 key={path}
                 to={path}
-                onClick={() => path === '/' && window.scrollTo({ top: 0, behavior: 'smooth' })}
+                onClick={(e) => {
+                  if (path === '/' && location.pathname === '/') {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  } else if (path === '/') {
+                    setTimeout(() => {
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }, 100);
+                  }
+                }}
                 className={`flex flex-col items-center justify-center h-full transition-all ${isActive(path) ? 'text-foreground' : 'text-muted-foreground/50'
                   }`}
               >

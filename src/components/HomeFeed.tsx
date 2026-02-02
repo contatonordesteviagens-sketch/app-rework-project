@@ -231,7 +231,7 @@ const HomeFeed: React.FC = () => {
       </div>
 
       {/* Feed Grid - responsive */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 p-4 md:p-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 p-4 md:p-8">
         {filteredPosts.map((post) => (
           <PostCard
             key={post.id}
@@ -274,23 +274,27 @@ interface PostCardProps {
 }
 
 const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHighlight }) => {
+  const [expanded, setExpanded] = useState(false);
+  const descriptionLength = post.description?.length || 0;
+  const shouldTruncate = descriptionLength > 100;
+
   return (
     <div className={`bg-card rounded-2xl overflow-hidden border transition-all hover:shadow-lg ${post.is_highlighted ? 'border-accent ring-2 ring-accent/20' : 'border-border'}`}>
       {/* Highlight badge - positioned at top */}
       {post.is_highlighted && (
-        <div className="flex items-center justify-center gap-1.5 px-4 py-1.5 brand-gradient-bg text-white text-2xs font-black uppercase tracking-tight">
+        <div className="flex items-center justify-center gap-1.5 px-4 py-2 brand-gradient-bg text-white text-2xs font-black uppercase tracking-tight">
           <Zap size={10} fill="white" /> Destaque b2bico
         </div>
       )}
 
       {/* Post Body */}
-      <div className="p-4 md:p-5">
+      <div className="p-5 md:p-6">
         {/* Header: Category + Type Badge */}
-        <div className="flex items-center justify-between mb-3">
+        <div className="flex items-center justify-between mb-4">
           <span className="text-2xs font-black text-accent uppercase tracking-wide">
             {getCategoryLabel(post.category)}
           </span>
-          <span className={`px-2.5 py-0.5 rounded-md text-2xs font-black uppercase ${post.type === 'SERVICE'
+          <span className={`px-2.5 py-1 rounded-md text-2xs font-black uppercase ${post.type === 'SERVICE'
             ? 'bg-accent/10 text-accent'
             : 'bg-success-light text-success'
             }`}>
@@ -299,30 +303,40 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
         </div>
 
         {/* Title */}
-        <h3 className="text-base md:text-lg font-bold text-foreground leading-snug mb-2">
+        <h3 className="text-base md:text-lg font-bold text-foreground leading-snug mb-3 line-clamp-2">
           {post.type === 'SERVICE'
             ? `Especialista em ${getCategoryLabel(post.category)}`
             : post.title}
         </h3>
 
-        {/* Description */}
-        <p className="text-xs text-muted-foreground line-clamp-2 mb-4 leading-relaxed">
-          {post.description}
-        </p>
+        {/* Description - expandable */}
+        <div className="mb-4">
+          <p className={`text-sm text-muted-foreground leading-relaxed ${expanded ? '' : 'line-clamp-3'}`}>
+            {post.description}
+          </p>
+          {shouldTruncate && (
+            <button
+              onClick={() => setExpanded(!expanded)}
+              className="text-xs font-bold text-accent hover:underline mt-1.5 transition-colors"
+            >
+              {expanded ? 'ver menos' : 'ver mais'}
+            </button>
+          )}
+        </div>
 
         {/* Price and Rating Row */}
-        <div className="flex items-end justify-between mb-4">
-          <div className="flex flex-col gap-0.5">
-            <span className="text-2xs text-muted-foreground font-bold uppercase">Valor Médio</span>
-            <span className="text-lg font-black text-foreground">
+        <div className="flex items-end justify-between mb-4 gap-4">
+          <div className="flex flex-col gap-1">
+            <span className="text-2xs text-muted-foreground font-bold uppercase tracking-wide">Valor Médio</span>
+            <span className="text-xl font-black text-foreground">
               R$ {((post.type === 'SERVICE' ? post.price_min : post.budget) || 0).toLocaleString()}
             </span>
           </div>
 
           {post.type === 'SERVICE' && (
-            <div className="flex items-center gap-1.5 bg-warning-light px-2 py-1 rounded-lg">
-              <Star size={12} className="text-warning fill-warning" />
-              <span className="text-xs font-bold text-warning-foreground">
+            <div className="flex items-center gap-1.5 bg-warning-light px-3 py-1.5 rounded-lg">
+              <Star size={14} className="text-warning fill-warning" />
+              <span className="text-sm font-bold text-warning-foreground">
                 {post.rating || 0}
               </span>
             </div>
@@ -330,11 +344,11 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
         </div>
 
         {/* Actions Row */}
-        <div className="flex items-center justify-between pt-3 border-t border-border">
+        <div className="flex items-center justify-between pt-4 border-t border-border">
           <div className="flex items-center gap-3">
             <button
               onClick={onBookmark}
-              className="p-1.5 rounded-lg hover:bg-secondary transition-colors"
+              className="p-2 rounded-lg hover:bg-secondary transition-colors"
             >
               <Heart
                 size={20}
@@ -344,7 +358,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
                   }`}
               />
             </button>
-            <button className="p-1.5 rounded-lg hover:bg-secondary transition-colors">
+            <button className="p-2 rounded-lg hover:bg-secondary transition-colors">
               <Send size={20} className="text-muted-foreground hover:text-foreground transition-colors" />
             </button>
           </div>
@@ -360,9 +374,9 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
         {post.type === 'SERVICE' && !post.is_highlighted && (
           <button
             onClick={onHighlight}
-            className="w-full mt-3 flex items-center justify-center gap-1.5 py-2 bg-secondary hover:bg-accent/10 text-muted-foreground hover:text-accent rounded-xl text-2xs font-bold uppercase transition-all border border-transparent hover:border-accent/20"
+            className="w-full mt-4 flex items-center justify-center gap-2 py-2.5 bg-secondary hover:bg-accent/10 text-muted-foreground hover:text-accent rounded-xl text-xs font-bold uppercase transition-all border border-transparent hover:border-accent/20"
           >
-            <Zap size={10} /> Destacar por 10 créditos
+            <Zap size={12} /> Destacar por 10 créditos
           </button>
         )}
       </div>

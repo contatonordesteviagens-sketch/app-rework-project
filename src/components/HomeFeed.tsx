@@ -275,7 +275,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
           <div className="flex flex-col">
             <span className="text-xs font-bold leading-none">{post.profile_name || 'Usuário'}</span>
             <span className="text-2xs text-muted-foreground font-medium">
-              {post.location} • {new Date(post.created_at).toLocaleDateString('pt-BR')}
+              {post.location} • {post.created_at ? new Date(post.created_at).toLocaleDateString('pt-BR') : 'Recentemen'}
             </span>
           </div>
         </div>

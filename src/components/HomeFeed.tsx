@@ -50,8 +50,13 @@ const HomeFeed: React.FC = () => {
   };
 
   const handleHighlight = async (postId: string) => {
+    if (!profile) {
+      navigate('/auth');
+      return;
+    }
+
     const COST = 10;
-    if (!profile || profile.credits < COST) {
+    if (profile.credits < COST) {
       showToast('❌ Créditos insuficientes para destacar!');
       return;
     }
@@ -64,6 +69,11 @@ const HomeFeed: React.FC = () => {
   };
 
   const handleBookmark = async (postId: string) => {
+    if (!profile) {
+      navigate('/auth');
+      return;
+    }
+
     const { error } = await toggleFavorite(postId);
     if (!error && !isFavorited(postId)) {
       showToast("✓ Post salvo nos seus favoritos!");
@@ -123,7 +133,7 @@ const HomeFeed: React.FC = () => {
       )}
 
       {/* Filters and Search */}
-      <div className="bg-card px-4 md:px-6 pt-3 pb-4 sticky top-14 md:top-[73px] z-40 border-b border-border shadow-sm">
+      <div className="bg-card px-4 md:px-6 pt-3 pb-4 sticky top-16 md:top-[73px] z-40 border-b border-border shadow-sm">
         <div className="flex gap-2 mb-3">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={16} />
@@ -270,7 +280,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
-            {post.profile_emoji || '🧑‍💼'}
+            🧑‍💼
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold leading-none">{post.profile_name || 'Usuário'}</span>

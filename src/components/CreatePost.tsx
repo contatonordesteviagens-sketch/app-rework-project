@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Sparkles, Loader2, Info, ArrowRight, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, CATEGORY_OPTIONS } from '@/hooks/usePosts';
-import { XP_REWARDS, calculateLevel } from '@/lib/gamification';
+
 
 const CreatePost: React.FC = () => {
   const navigate = useNavigate();
@@ -76,15 +76,9 @@ const CreatePost: React.FC = () => {
       return;
     }
 
-    // Deduct credits and add XP/Stats
-    const newXp = (profile.xp || 0) + XP_REWARDS.POST_CREATED;
-    const newLevel = calculateLevel(newXp);
-
+    // Deduct credits
     await updateProfile({
-      credits: profile.credits - COST,
-      xp: newXp,
-      level: newLevel,
-      total_posts: (profile.total_posts || 0) + 1
+      credits: profile.credits - COST
     });
 
     setStep(4);

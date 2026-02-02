@@ -270,7 +270,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
       <div className="flex items-center justify-between px-4 py-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
-            {post.profile_emoji || '🧑‍💼'}
+            🧑‍💼
           </div>
           <div className="flex flex-col">
             <span className="text-xs font-bold leading-none">{post.profile_name || 'Usuário'}</span>

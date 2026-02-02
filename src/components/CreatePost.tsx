@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Sparkles, Loader2, Info, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Sparkles, Loader2, Info, ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, CATEGORY_OPTIONS } from '@/hooks/usePosts';
+import ConfirmModal from './ConfirmModal';
 
+const SERVICE_TEMPLATE = "Sou especialista nesta área e ofereço um serviço de alta qualidade. \n\nExperiência: [X] anos\nDiferencial: [Seu diferencial]\n\nEntre em contato para discutirmos seu projeto!";
+const JOB_TEMPLATE = "Estou procurando um profissional para um projeto. \n\nRequisitos: [Listar requisitos]\nPrazo: [Data/Prazo]\n\nPor favor, envie seu portfólio e proposta.";
 
 const CreatePost: React.FC = () => {
   const navigate = useNavigate();
@@ -12,6 +15,7 @@ const CreatePost: React.FC = () => {
 
   const [step, setStep] = useState(1);
   const [type, setType] = useState<'SERVICE' | 'OPPORTUNITY'>('SERVICE');
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
   const [formData, setFormData] = useState({
     category: 'VIDEO_EDITOR',
     title: '',
@@ -85,18 +89,46 @@ const CreatePost: React.FC = () => {
     setTimeout(() => navigate('/'), 2000);
   };
 
+  const handleClose = () => {
+    if ((formData.title || formData.description) && step < 4) {
+      setShowExitConfirm(true);
+    } else {
+      navigate('/');
+    }
+  };
+
   return (
-    <div className="p-6 max-w-md mx-auto slide-in-from-right">
-      {/* Step Indicator */}
-      <div className="flex gap-2 mb-8">
-        {[1, 2, 3].map(i => (
-          <div
-            key={i}
-            className={`h-1.5 flex-1 rounded-full transition-all ${step >= i ? 'brand-gradient-bg' : 'bg-border'
-              }`}
-          />
-        ))}
-      </div>
+    <div className="p-6 max-w-md mx-auto slide-in-from-right relative min-h-screen md:min-h-0">
+      <ConfirmModal
+        isOpen={showExitConfirm}
+        onClose={() => setShowExitConfirm(false)}
+        onConfirm={() => navigate('/')}
+        title="Descartar rascunho?"
+        description="Se você sair agora, perderá todas as informações preenchidas nesta publicação."
+        confirmLabel="Sair sem salvar"
+        variant="destructive"
+      />
+
+      {/* Header with Exit Button */}
+      {step < 4 && (
+        <div className="flex justify-between items-center mb-6">
+          <div className="flex gap-2 flex-1 mr-4">
+            {[1, 2, 3].map(i => (
+              <div
+                key={i}
+                className={`h-1.5 flex-1 rounded-full transition-all ${step >= i ? 'brand-gradient-bg' : 'bg-border'
+                  }`}
+              />
+            ))}
+          </div>
+          <button
+            onClick={handleClose}
+            className="p-2 -mr-2 text-muted-foreground hover:text-destructive transition-colors rounded-full hover:bg-secondary"
+          >
+            <X size={24} />
+          </button>
+        </div>
+      )}
 
       {/* Step 1: Choose type */}
       {step === 1 && (
@@ -106,7 +138,11 @@ const CreatePost: React.FC = () => {
           </h2>
           <div className="grid gap-4">
             <button
-              onClick={() => { setType('SERVICE'); setStep(2); }}
+              onClick={() => {
+                setType('SERVICE');
+                setFormData(prev => ({ ...prev, description: prev.description || SERVICE_TEMPLATE }));
+                setStep(2);
+              }}
               className="p-6 border-2 border-border rounded-3xl text-left hover:border-accent hover:bg-accent/5 transition-all group"
             >
               <div className="text-2xl mb-1 group-hover:scale-110 transition-transform">🚀</div>
@@ -116,7 +152,11 @@ const CreatePost: React.FC = () => {
               </p>
             </button>
             <button
-              onClick={() => { setType('OPPORTUNITY'); setStep(2); }}
+              onClick={() => {
+                setType('OPPORTUNITY');
+                setFormData(prev => ({ ...prev, description: prev.description || JOB_TEMPLATE }));
+                setStep(2);
+              }}
               className="p-6 border-2 border-border rounded-3xl text-left hover:border-success hover:bg-success/5 transition-all group"
             >
               <div className="text-2xl mb-1 group-hover:scale-110 transition-transform">🔍</div>
@@ -176,22 +216,30 @@ const CreatePost: React.FC = () => {
                 </button>
               </div>
               <textarea
-                rows={5}
+                rows={8}
                 placeholder="Fale sobre o que você faz..."
-                className="w-full p-4 bg-secondary border border-border rounded-2xl outline-none focus:ring-2 focus:ring-accent transition-all text-foreground placeholder:text-muted-foreground resize-none"
+                className="w-full p-4 bg-secondary border border-border rounded-2xl outline-none focus:ring-2 focus:ring-accent transition-all text-foreground placeholder:text-muted-foreground resize-none text-sm leading-relaxed"
                 value={formData.description}
                 onChange={e => setFormData({ ...formData, description: e.target.value })}
               />
             </div>
           </div>
 
-          <button
-            onClick={() => setStep(3)}
-            disabled={!formData.description}
-            className="w-full py-4 bg-primary text-primary-foreground font-black rounded-2xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
-          >
-            Próximo Passo <ArrowRight size={18} />
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(1)}
+              className="px-6 py-4 border border-border text-muted-foreground font-bold rounded-2xl hover:bg-secondary transition-all"
+            >
+              Voltar
+            </button>
+            <button
+              onClick={() => setStep(3)}
+              disabled={!formData.description}
+              className="flex-1 py-4 bg-primary text-primary-foreground font-black rounded-2xl flex items-center justify-center gap-2 hover:opacity-90 transition-opacity disabled:opacity-50"
+            >
+              Próximo <ArrowRight size={18} />
+            </button>
+          </div>
         </div>
       )}
 
@@ -222,14 +270,14 @@ const CreatePost: React.FC = () => {
                 <div className="grid grid-cols-2 gap-4">
                   <input
                     type="number"
-                    placeholder="Preço mínimo (R$)"
+                    placeholder="Min (R$)"
                     className="p-4 bg-secondary border border-border rounded-2xl outline-none focus:ring-2 focus:ring-accent text-foreground placeholder:text-muted-foreground"
                     value={formData.priceMin}
                     onChange={e => setFormData({ ...formData, priceMin: e.target.value })}
                   />
                   <input
                     type="number"
-                    placeholder="Preço máximo (R$)"
+                    placeholder="Max (R$)"
                     className="p-4 bg-secondary border border-border rounded-2xl outline-none focus:ring-2 focus:ring-accent text-foreground placeholder:text-muted-foreground"
                     value={formData.priceMax}
                     onChange={e => setFormData({ ...formData, priceMax: e.target.value })}
@@ -267,26 +315,28 @@ const CreatePost: React.FC = () => {
             </label>
           </div>
 
-          <button
-            onClick={submit}
-            disabled={!terms || isSubmitting}
-            className="w-full py-4 brand-gradient-bg disabled:opacity-50 text-white font-black rounded-2xl shadow-xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
-          >
-            {isSubmitting ? (
-              <>
-                <Loader2 size={18} className="animate-spin" />
-                Publicando...
-              </>
-            ) : (
-              'Publicar Agora'
-            )}
-          </button>
-          <button
-            onClick={() => setStep(2)}
-            className="w-full text-xs font-bold text-muted-foreground hover:text-foreground transition-colors"
-          >
-            Voltar
-          </button>
+          <div className="flex gap-3">
+            <button
+              onClick={() => setStep(2)}
+              className="px-6 py-4 border border-border text-muted-foreground font-bold rounded-2xl hover:bg-secondary transition-all"
+            >
+              Voltar
+            </button>
+            <button
+              onClick={submit}
+              disabled={!terms || isSubmitting}
+              className="flex-1 py-4 brand-gradient-bg disabled:opacity-50 text-white font-black rounded-2xl shadow-xl hover:opacity-90 transition-all flex items-center justify-center gap-2"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 size={18} className="animate-spin" />
+                  Publicando...
+                </>
+              ) : (
+                'Publicar Agora'
+              )}
+            </button>
+          </div>
         </div>
       )}
 

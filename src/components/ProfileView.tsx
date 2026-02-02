@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Settings, Grid, Tag, Bookmark } from 'lucide-react';
+import { Settings, Grid, Tag, Bookmark, Share2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, getCategoryLabel } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -184,6 +184,20 @@ const ProfileView: React.FC = () => {
                   </button>
                   <button className="px-3 py-2 bg-secondary rounded-lg hover:bg-border transition-colors">
                     <Settings size={18} className="text-foreground" />
+                  </button>
+                  <button
+                    onClick={() => {
+                      const url = window.location.href.replace('/profile', `/u/${profile.username}`);
+                      if (navigator.share) {
+                        navigator.share({ title: 'Meu Perfil b2bico', url }).catch(console.error);
+                      } else {
+                        navigator.clipboard.writeText(url);
+                        alert('Link do perfil copiado!');
+                      }
+                    }}
+                    className="px-3 py-2 bg-secondary rounded-lg hover:bg-border transition-colors text-accent"
+                  >
+                    <Share2 size={18} />
                   </button>
                 </>
               )}

@@ -8,6 +8,7 @@ import { AuthProvider, useAuth } from "@/hooks/useAuth";
 import Layout from "@/components/Layout";
 import HomeFeed from "@/components/HomeFeed";
 import ProfileView from "@/components/ProfileView";
+import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
 
@@ -29,6 +30,7 @@ function AppRoutes() {
       <Route path="/" element={<Layout />}>
         {/* Public routes - accessible without login */}
         <Route index element={<HomeFeed />} />
+        <Route path="u/:username" element={<PublicProfile />} />
 
         {/* Auth routes - redirect to login if not authenticated */}
         <Route path="auth" element={user ? <Navigate to="/" replace /> : <AuthPage />} />

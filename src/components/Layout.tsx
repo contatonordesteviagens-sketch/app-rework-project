@@ -1,8 +1,9 @@
 import React from 'react';
 import { Outlet, Link, NavLink, useLocation } from 'react-router-dom';
-import { Home, PlusSquare, MessageSquare, User, LogOut } from 'lucide-react';
+import { Home, PlusSquare, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import DesktopSidebar from './DesktopSidebar';
+import OnboardingTutorial from './OnboardingTutorial';
 
 const Layout: React.FC = () => {
   const location = useLocation();
@@ -126,6 +127,7 @@ const Layout: React.FC = () => {
           </div>
         </nav>
       </div>
+      <OnboardingTutorial />
     </div>
   );
 };

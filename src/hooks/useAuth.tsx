@@ -17,6 +17,11 @@ interface Profile {
   completed_projects: number;
   instagram_handle: string;
   whatsapp: string;
+  // New fields
+  profile_emoji: string;
+  level: number;
+  xp: number;
+  clicks_received: number;
   created_at: string;
   updated_at: string;
 }
@@ -100,8 +105,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signUp = async (
-    email: string, 
-    password: string, 
+    email: string,
+    password: string,
     metadata: { name: string; username: string; type: 'PROFESSIONAL' | 'CLIENT' }
   ) => {
     const { error } = await supabase.auth.signUp({

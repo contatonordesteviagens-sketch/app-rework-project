@@ -43,6 +43,21 @@ const CreatePost: React.FC = () => {
     setLoading(false);
   };
 
+  const handleTypeSelect = (selectedType: 'SERVICE' | 'OPPORTUNITY') => {
+    setType(selectedType); // Update the type state
+
+    // Auto-fill template based on type
+    if (selectedType === 'SERVICE') {
+      const template = `Olá, sou especialista nesta área.\n\n🧑‍💼 **Minha Experiência:**\nAtuo há X anos no mercado, com foco em qualidade e prazo.\n\n🛠️ **Metodologia:**\nTrabalho de forma organizada, entregando parciais e garantindo satisfação.\n\n📞 **Contato:**\nEntre em contato pelo botão abaixo para um orçamento sem compromisso!`;
+      setFormData(prev => ({ ...prev, description: template }));
+    } else {
+      const template = `Procuramos profissional qualificado.\n\n📋 **Descrição da Vaga:**\nPrecisamos de alguém para atuar com [Habilidade Principal].\n\n✅ **Requisitos:**\n- Experiência prévia\n- Comprometimento\n\n💰 **Benefícios:**\n- Pagamento justo\n- Ambiente flexível`;
+      setFormData(prev => ({ ...prev, description: template }));
+    }
+
+    setStep(2);
+  };
+
   const submit = async () => {
     if (!profile || profile.credits < COST) {
       alert("Créditos insuficientes");

@@ -12,6 +12,8 @@ import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
 import BuyCredits from "@/pages/BuyCredits";
+import AdminDashboard from "@/pages/AdminDashboard";
+import AdminGuard from "@/components/AdminGuard";
 
 const queryClient = new QueryClient();
 
@@ -48,6 +50,11 @@ function AppRoutes() {
         <Route
           path="credits"
           element={user ? <BuyCredits /> : <Navigate to="/auth" replace />}
+        />
+
+        <Route
+          path="admin"
+          element={user ? <AdminGuard><AdminDashboard /></AdminGuard> : <Navigate to="/auth" replace />}
         />
 
         <Route path="*" element={<Navigate to="/" replace />} />

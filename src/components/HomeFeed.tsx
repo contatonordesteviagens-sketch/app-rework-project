@@ -329,7 +329,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
           <div className="flex flex-col">
             <span className="text-2xs text-muted-foreground font-black uppercase">Valor Médio</span>
             <span className="text-lg font-black text-foreground">
-              R$ {(post.type === 'SERVICE' ? post.price_min : post.budget).toLocaleString()}
+              R$ {((post.type === 'SERVICE' ? post.price_min : post.budget) || 0).toLocaleString()}
             </span>
           </div>
 

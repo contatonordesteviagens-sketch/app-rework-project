@@ -27,7 +27,7 @@ const DesktopSidebar: React.FC = () => {
     { path: '/', icon: Home, label: 'Início' },
     { path: '/create', icon: PlusSquare, label: 'Criar' },
     { path: '/profile', icon: User, label: 'Perfil' },
-    ...(isAdmin ? [{ path: '/admin', icon: User, label: 'Admin Panel 🔒' }] : []),
+    { path: '/admin', icon: User, label: 'Admin Panel (TESTE)' }, // Sempre visível agora
   ];
 
   return (
@@ -35,7 +35,7 @@ const DesktopSidebar: React.FC = () => {
       {/* Logo */}
       <div className="p-6 border-b border-border/50">
         <Link to="/" className="text-4xl font-black tracking-tighter italic brand-gradient-text drop-shadow-sm block mb-1">
-          b2bico 🚀
+          b2bico TESTE 🚧
         </Link>
         <p className="text-xs text-muted-foreground font-bold tracking-wide uppercase">
           Marketplace Digital

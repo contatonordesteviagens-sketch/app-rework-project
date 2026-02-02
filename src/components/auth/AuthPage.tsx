@@ -8,8 +8,7 @@ const AuthPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-background max-w-md mx-auto flex flex-col items-center justify-center p-8 border-x border-border">
       {/* Logo */}
-      <h1 className="text-4xl font-black tracking-tighter italic brand-gradient-text mb-10">
-        b2bico
+        b2bico 🚀
       </h1>
       
       {isLogin ? (

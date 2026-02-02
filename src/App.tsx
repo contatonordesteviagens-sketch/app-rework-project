@@ -24,17 +24,29 @@ function AppRoutes() {
     );
   }
 
-  if (!user) {
-    return <AuthPage />;
-  }
-
   return (
     <Routes>
       <Route path="/" element={<Layout />}>
+        {/* Public routes - accessible without login */}
         <Route index element={<HomeFeed />} />
-        <Route path="profile" element={<ProfileView />} />
-        <Route path="create" element={<CreatePost />} />
-        <Route path="messages" element={<ChatPage />} />
+
+        {/* Auth routes - redirect to login if not authenticated */}
+        <Route path="auth" element={user ? <Navigate to="/" replace /> : <AuthPage />} />
+
+        {/* Protected routes - require login */}
+        <Route
+          path="profile"
+          element={user ? <ProfileView /> : <Navigate to="/auth" replace />}
+        />
+        <Route
+          path="create"
+          element={user ? <CreatePost /> : <Navigate to="/auth" replace />}
+        />
+        <Route
+          path="messages"
+          element={user ? <ChatPage /> : <Navigate to="/auth" replace />}
+        />
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

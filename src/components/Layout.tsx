@@ -26,19 +26,30 @@ const Layout: React.FC = () => {
         {/* Mobile Header - hidden on desktop */}
         <header className="md:hidden sticky top-0 z-50 bg-card/90 backdrop-blur-md border-b border-border px-4 py-3 flex justify-between items-center h-14 safe-top">
           <Link to="/" className="text-xl font-black tracking-tighter italic brand-gradient-text">
-            b2bico
+            b2bico 🚀
           </Link>
           <div className="flex items-center gap-3">
-            <div className="flex flex-col items-end leading-none bg-secondary px-2 py-1 rounded-lg border border-border">
-              <span className="text-2xs uppercase font-black text-muted-foreground">Créditos</span>
-              <span className="text-xs font-bold text-foreground">{profile?.credits || 0}</span>
-            </div>
-            <button 
-              onClick={signOut} 
-              className="text-2xs font-bold text-muted-foreground uppercase hover:text-foreground transition-colors"
-            >
-              Sair
-            </button>
+            {profile ? (
+              <>
+                <div className="flex flex-col items-end leading-none bg-secondary px-2 py-1 rounded-lg border border-border">
+                  <span className="text-2xs uppercase font-black text-muted-foreground">Créditos</span>
+                  <span className="text-xs font-bold text-foreground">{profile.credits || 0}</span>
+                </div>
+                <button
+                  onClick={signOut}
+                  className="text-2xs font-bold text-muted-foreground uppercase hover:text-foreground transition-colors"
+                >
+                  Sair
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/auth"
+                className="text-2xs font-bold brand-gradient-text uppercase hover:opacity-80 transition-opacity"
+              >
+                Entrar
+              </Link>
+            )}
           </div>
         </header>
 
@@ -53,17 +64,28 @@ const Layout: React.FC = () => {
             </h1>
           </div>
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2 bg-secondary px-4 py-2 rounded-xl border border-border">
-              <span className="text-xs uppercase font-black text-muted-foreground">Créditos:</span>
-              <span className="text-sm font-bold text-foreground">{profile?.credits || 0}</span>
-            </div>
-            <button 
-              onClick={signOut}
-              className="flex items-center gap-2 px-4 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-xl transition-colors"
-            >
-              <LogOut size={18} />
-              <span className="text-sm font-medium">Sair</span>
-            </button>
+            {profile ? (
+              <>
+                <div className="flex items-center gap-2 bg-secondary px-4 py-2 rounded-xl border border-border">
+                  <span className="text-xs uppercase font-black text-muted-foreground">Créditos:</span>
+                  <span className="text-sm font-bold text-foreground">{profile.credits || 0}</span>
+                </div>
+                <button
+                  onClick={signOut}
+                  className="flex items-center gap-2 px-4 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-xl transition-colors"
+                >
+                  <LogOut size={18} />
+                  <span className="text-sm font-medium">Sair</span>
+                </button>
+              </>
+            ) : (
+              <Link
+                to="/auth"
+                className="px-4 py-2 brand-gradient-bg text-white font-bold rounded-xl hover:opacity-90 transition-opacity"
+              >
+                Entrar / Cadastrar
+              </Link>
+            )}
           </div>
         </header>
 
@@ -76,29 +98,26 @@ const Layout: React.FC = () => {
         <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border safe-bottom">
           <div className="grid grid-cols-4 items-center h-16">
             {navItems.map(({ path, icon: Icon, label }) => (
-              <NavLink 
+              <NavLink
                 key={path}
-                to={path} 
-                className={`flex flex-col items-center justify-center h-full transition-all ${
-                  isActive(path) ? 'text-foreground' : 'text-muted-foreground/50'
-                }`}
+                to={path}
+                className={`flex flex-col items-center justify-center h-full transition-all ${isActive(path) ? 'text-foreground' : 'text-muted-foreground/50'
+                  }`}
               >
                 {path === '/profile' ? (
-                  <div className={`w-7 h-7 rounded-full border-2 p-[1px] ${
-                    isActive(path) ? 'border-foreground' : 'border-transparent'
-                  }`}>
-                    <img 
+                  <div className={`w-7 h-7 rounded-full border-2 p-[1px] ${isActive(path) ? 'border-foreground' : 'border-transparent'
+                    }`}>
+                    <img
                       src={profile?.avatar || `https://ui-avatars.com/api/?name=${profile?.name || 'U'}&background=8B5CF6&color=fff`}
-                      className="w-full h-full rounded-full object-cover" 
-                      alt="Profile" 
+                      className="w-full h-full rounded-full object-cover"
+                      alt="Profile"
                     />
                   </div>
                 ) : path === '/create' ? (
-                  <div className={`p-2 rounded-xl transition-all ${
-                    isActive(path) 
-                      ? 'brand-gradient-bg text-white shadow-lg scale-110' 
-                      : 'bg-secondary text-muted-foreground'
-                  }`}>
+                  <div className={`p-2 rounded-xl transition-all ${isActive(path)
+                    ? 'brand-gradient-bg text-white shadow-lg scale-110'
+                    : 'bg-secondary text-muted-foreground'
+                    }`}>
                     <Icon size={20} strokeWidth={2.5} />
                   </div>
                 ) : (

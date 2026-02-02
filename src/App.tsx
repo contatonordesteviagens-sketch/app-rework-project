@@ -11,6 +11,7 @@ import ProfileView from "@/components/ProfileView";
 import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
+import BuyCredits from "@/pages/BuyCredits";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +44,10 @@ function AppRoutes() {
         <Route
           path="create"
           element={user ? <CreatePost /> : <Navigate to="/auth" replace />}
+        />
+        <Route
+          path="credits"
+          element={user ? <BuyCredits /> : <Navigate to="/auth" replace />}
         />
 
         <Route path="*" element={<Navigate to="/" replace />} />

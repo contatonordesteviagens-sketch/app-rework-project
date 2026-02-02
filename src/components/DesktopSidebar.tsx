@@ -6,8 +6,11 @@ import { useAuth } from '@/hooks/useAuth';
 const DesktopSidebar: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, signOut } = useAuth();
+  const { profile, user, signOut } = useAuth();
   const isActive = (path: string) => location.pathname === path;
+
+  // Check for admin access
+  const isAdmin = (profile as any)?.is_admin === true || user?.email === 'contatonordesteviagens@gmail.com';
 
   const handleNavClick = (path: string, e: React.MouseEvent) => {
     if (path === '/' && location.pathname === '/') {
@@ -24,6 +27,7 @@ const DesktopSidebar: React.FC = () => {
     { path: '/', icon: Home, label: 'Início' },
     { path: '/create', icon: PlusSquare, label: 'Criar' },
     { path: '/profile', icon: User, label: 'Perfil' },
+    ...(isAdmin ? [{ path: '/admin', icon: User, label: 'Admin Panel 🔒' }] : []),
   ];
 
   return (

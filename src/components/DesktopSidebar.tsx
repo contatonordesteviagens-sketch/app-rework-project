@@ -27,7 +27,7 @@ const DesktopSidebar: React.FC = () => {
     { path: '/', icon: Home, label: 'Início' },
     { path: '/create', icon: PlusSquare, label: 'Criar' },
     { path: '/profile', icon: User, label: 'Perfil' },
-    { path: '/admin', icon: User, label: 'Admin Panel (TESTE)' }, // Sempre visível agora
+    { path: '/admin', icon: User, label: 'PAINEL ADMINISTRATIVO' }, // Traduzido e visível
   ];
 
   return (

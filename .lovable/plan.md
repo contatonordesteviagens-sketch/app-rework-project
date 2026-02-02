@@ -1,251 +1,156 @@
 
-# Plano de Lançamento B2BICO - Responsividade Total e Produção
+# Plano de Correção: Layout, Espaçamentos e Navegação
 
-## Resumo Executivo
+## Resumo dos Problemas Identificados
 
-Este plano transforma o B2BICO de um app mobile-only para uma aplicação responsiva completa (Mobile + Desktop) com suporte PWA, preparada para produção.
+Analisando as capturas de tela, identifiquei os seguintes problemas:
 
----
-
-## 1. PWA (Progressive Web App)
-
-### O que será feito
-Instalar e configurar o plugin `vite-plugin-pwa` para habilitar funcionalidades offline e instalação na tela inicial.
-
-### Arquivos a criar/modificar
-
-**`vite.config.ts`** - Adicionar configuração PWA:
-- Plugin VitePWA com manifest completo
-- Service worker para cache offline (workbox)
-- Estratégias de cache para assets e API
-
-**`public/manifest.json`** - Manifest da aplicação:
-- Nome: "B2BICO - Marketplace"
-- Tema: cores da marca (roxo #8B5CF6)
-- Orientação: portrait
-- Display: standalone
-
-**`public/`** - Ícones PWA:
-- `icon-192.png` e `icon-512.png`
-- `apple-touch-icon.png` (para iOS)
-
-**`index.html`** - Meta tags adicionais:
-- `apple-mobile-web-app-capable`
-- `apple-mobile-web-app-status-bar-style`
-- Link para manifest
-- Theme-color meta tag
+1. **Informações cortadas** - Títulos e descrições aparecem truncados sem indicação visual clara
+2. **Espaçamentos inadequados** - Cards precisam de melhor organização interna
+3. **Botão "Início" não funciona** - A navegação para o topo do feed não está funcionando corretamente
+4. **Cards muito densos no desktop** - Muita informação em pouco espaço
 
 ---
 
-## 2. Layout Responsivo Desktop com Sidebar
+## Correções Propostas
 
-### Arquitetura do Layout
+### 1. Melhorar o PostCard com informações expansíveis
 
+**Arquivo:** `src/components/HomeFeed.tsx`
+
+Alterações no componente `PostCard`:
+
+- Adicionar estado para expandir/recolher descrição
+- Mudar `line-clamp-2` para descrição com botão "ver mais"
+- Ajustar espaçamentos internos (`p-4` → `p-5` no mobile, `p-6` no desktop)
+- Título com truncamento adequado e altura máxima
+- Remover informações desnecessárias em visualização compacta
+- Adicionar indicador visual quando texto está truncado
+
+**Visual proposto:**
 ```text
-┌─────────────────────────────────────────────────────────────┐
-│  DESKTOP (md+)                                              │
-│  ┌──────────┬──────────────────────────────────────────────┐│
-│  │          │  HEADER (brand + créditos + logout)          ││
-│  │ SIDEBAR  ├──────────────────────────────────────────────┤│
-│  │  - Home  │                                              ││
-│  │  - Busca │     FEED EM GRID (2-3 colunas)               ││
-│  │  - Criar │                                              ││
-│  │  - Perfil│     Container max-w-7xl                      ││
-│  │          │                                              ││
-│  └──────────┴──────────────────────────────────────────────┘│
-└─────────────────────────────────────────────────────────────┘
-
-┌─────────────────────────┐
-│  MOBILE (< md)          │
-│  ┌─────────────────────┐│
-│  │ HEADER              ││
-│  ├─────────────────────┤│
-│  │                     ││
-│  │ FEED (1 coluna)     ││
-│  │                     ││
-│  ├─────────────────────┤│
-│  │ BOTTOM NAV          ││
-│  └─────────────────────┘│
-└─────────────────────────┘
+┌─────────────────────────────────┐
+│ CATEGORIA               [BADGE] │
+│                                 │
+│ Título do Post                  │
+│                                 │
+│ Descrição com até 3 linhas...   │
+│ [ver mais]                      │
+│                                 │
+│ VALOR MÉDIO           ★ 4.5    │
+│ R$ 3.000                        │
+│                                 │
+│ ─────────────────────────────── │
+│ ♡  ➤              [WA] [IG]    │
+└─────────────────────────────────┘
 ```
 
-### Arquivos a modificar
+### 2. Corrigir espaçamentos e responsividade
 
-**`src/components/Layout.tsx`** - Reestruturação completa:
-- Usar `SidebarProvider` do shadcn
-- Sidebar visível apenas em `md:` (desktop)
-- Bottom nav visível apenas em mobile (`md:hidden`)
-- Container responsivo `max-w-7xl` no lugar de `max-w-md`
+**Arquivo:** `src/components/HomeFeed.tsx`
 
-**`src/components/DesktopSidebar.tsx`** (novo):
-- Logo B2BICO no topo
-- Links de navegação: Home, Busca, Criar, Perfil
-- Botão de logout
-- Avatar e créditos do usuário
+- Aumentar padding interno dos cards: `p-5 md:p-6`
+- Ajustar gap entre elementos: `gap-3` → `gap-4`
+- Melhorar espaçamento do grid: `gap-4 md:gap-6` → `gap-5 md:gap-8`
+- Adicionar `min-h` para garantir altura mínima consistente
 
-**`src/components/HomeFeed.tsx`** - Grid responsivo:
-- `grid-cols-1 md:grid-cols-2 lg:grid-cols-3` para os posts
-- Ajuste de padding e espaçamento para telas grandes
+### 3. Corrigir botão "Início" na navegação
 
-**`src/components/ProfileView.tsx`** - Layout desktop:
-- Bio ao lado do avatar em telas grandes
-- Grid de posts com mais colunas
+**Arquivo:** `src/components/Layout.tsx`
 
----
+O problema é que o `window.scrollTo` pode não funcionar se o container de scroll não for a janela. Vou corrigir:
 
-## 3. Safe Areas (Notch/Barras do Sistema)
+- Usar `ref` para o container principal
+- Implementar scroll correto para o feed
+- Adicionar navegação programática com `useNavigate` antes do scroll
 
-### Arquivos a modificar
+**Arquivo:** `src/components/DesktopSidebar.tsx`
 
-**`index.html`**:
-```html
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-```
+- Adicionar mesma lógica de scroll para o link "Início" no desktop
 
-**`src/index.css`** - Classes utilitárias:
-```css
-/* Safe area insets */
-.safe-top { padding-top: env(safe-area-inset-top); }
-.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
-.safe-left { padding-left: env(safe-area-inset-left); }
-.safe-right { padding-right: env(safe-area-inset-right); }
-```
+### 4. Ajustar filtros fixos que cortam conteúdo
 
-**`src/components/Layout.tsx`**:
-- Header com `safe-top`
-- Bottom nav com `safe-bottom`
+**Arquivo:** `src/components/HomeFeed.tsx`
+
+- A barra de filtros está com `sticky top-16 md:top-[73px]` mas pode estar sobrepondo conteúdo
+- Ajustar `padding-top` do grid para compensar a altura dos filtros
+- Verificar z-index para evitar sobreposição
 
 ---
 
-## 4. Pull-to-Refresh
+## Arquivos a Modificar
 
-### Implementação
-
-**`src/hooks/usePullToRefresh.ts`** (novo):
-- Hook customizado que detecta gesto de arrastar para baixo
-- Threshold configurável (ex: 80px)
-- Callback para recarregar dados
-
-**`src/components/HomeFeed.tsx`**:
-- Integrar hook de pull-to-refresh
-- Indicador visual de loading no topo
-- Função para recarregar posts (mock agora, API futura)
-
----
-
-## 5. Permissões de Câmera/Galeria
-
-### Preparação para Capacitor (futuro)
-
-**Nota importante:** As permissões de câmera/galeria são nativas e requerem Capacitor. Por ora, vamos preparar a estrutura:
-
-**`src/hooks/useMediaPicker.ts`** (novo):
-- Hook que usa `<input type="file" accept="image/*">` como fallback web
-- Estrutura preparada para integração com `@capacitor/camera` quando nativo
-
-**`src/components/ProfileView.tsx`**:
-- Botão para mudar foto de perfil usando o hook
-
----
-
-## 6. Proteção do localStorage
-
-### Robustez do carregamento inicial
-
-**`src/App.tsx`** - Melhorias:
-- Try/catch mais robusto ao parsear dados
-- Validação de schema dos dados salvos
-- Fallback gracioso se dados estiverem corrompidos
-
-**`src/lib/storage.ts`** (novo):
-- Funções auxiliares: `safeGetItem`, `safeSetItem`
-- Validação com Zod antes de usar dados
-
----
-
-## 7. Instalação de Dependências
-
-```bash
-npm install vite-plugin-pwa workbox-window
-```
-
----
-
-## Cronograma de Implementação
-
-| Ordem | Tarefa | Arquivos |
-|-------|--------|----------|
-| 1 | PWA Setup | vite.config.ts, index.html, public/* |
-| 2 | Safe Areas CSS | index.css |
-| 3 | Layout Responsivo | Layout.tsx, DesktopSidebar.tsx |
-| 4 | Feed Grid | HomeFeed.tsx |
-| 5 | Profile Desktop | ProfileView.tsx |
-| 6 | Pull-to-Refresh | usePullToRefresh.ts, HomeFeed.tsx |
-| 7 | Media Picker | useMediaPicker.ts, ProfileView.tsx |
-| 8 | Storage Safety | storage.ts, App.tsx |
+| Arquivo | Alteração |
+|---------|-----------|
+| `src/components/HomeFeed.tsx` | Refatorar PostCard com expansão, melhorar espaçamentos, ajustar grid |
+| `src/components/Layout.tsx` | Corrigir lógica de scroll para "Início" |
+| `src/components/DesktopSidebar.tsx` | Adicionar scroll-to-top no link "Início" |
+| `src/index.css` | Adicionar classes utilitárias para truncamento inteligente |
 
 ---
 
 ## Seção Técnica
 
-### Dependências Novas
-- `vite-plugin-pwa` - Plugin para PWA no Vite
-- `workbox-window` - Cliente para service worker
+### PostCard com estado expansível
 
-### Configuração PWA (vite.config.ts)
 ```typescript
-import { VitePWA } from 'vite-plugin-pwa'
-
-export default defineConfig({
-  plugins: [
-    VitePWA({
-      registerType: 'autoUpdate',
-      manifest: {
-        name: 'B2BICO - Marketplace',
-        short_name: 'B2BICO',
-        theme_color: '#8B5CF6',
-        background_color: '#fafafa',
-        display: 'standalone',
-        icons: [...]
-      },
-      workbox: {
-        globPatterns: ['**/*.{js,css,html,ico,png,svg}']
-      }
-    })
-  ]
-})
+const PostCard = ({ post, ... }) => {
+  const [expanded, setExpanded] = useState(false);
+  
+  return (
+    <div className="bg-card rounded-2xl p-5 md:p-6 ...">
+      {/* Descrição com toggle */}
+      <p className={`text-sm text-muted-foreground ${expanded ? '' : 'line-clamp-3'}`}>
+        {post.description}
+      </p>
+      {post.description.length > 120 && (
+        <button onClick={() => setExpanded(!expanded)}>
+          {expanded ? 'ver menos' : 'ver mais'}
+        </button>
+      )}
+    </div>
+  );
+};
 ```
 
-### Breakpoints Tailwind
-- Mobile: `< 768px` (default, bottom nav)
-- Desktop: `md:` e `lg:` (sidebar + grid)
+### Scroll para o topo corrigido
 
-### CSS Safe Areas
-```css
-header { padding-top: max(0.75rem, env(safe-area-inset-top)); }
-.bottom-nav { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+```typescript
+// Layout.tsx - NavLink para "Início"
+onClick={(e) => {
+  if (path === '/') {
+    e.preventDefault();
+    navigate('/');
+    // Aguardar navegação e então fazer scroll
+    setTimeout(() => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 100);
+  }
+}}
 ```
 
-### Pull-to-Refresh (simplificado)
+### Espaçamentos atualizados
+
 ```typescript
-const usePullToRefresh = (onRefresh: () => Promise<void>) => {
-  // Detecta touchstart, touchmove, touchend
-  // Calcula distância do arraste
-  // Dispara onRefresh quando threshold é atingido
-}
+// Grid de posts
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 p-4 md:p-8">
+
+// PostCard
+<div className="p-5 md:p-6">
+  <h3 className="text-base md:text-lg font-bold leading-snug line-clamp-2 mb-3">
+  <p className="text-sm text-muted-foreground leading-relaxed mb-4">
+</div>
 ```
 
 ---
 
 ## Resultado Esperado
 
-Ao final da implementação:
+Após implementação:
 
-1. App instalável via navegador (Add to Home Screen)
-2. Funciona offline com cache de assets
-3. Layout adapta automaticamente: sidebar no desktop, bottom nav no mobile
-4. Feed em grid de 2-3 colunas no desktop
-5. Não há sobreposição com notch ou barras do sistema
-6. Gesto de pull-to-refresh funcional no mobile
-7. Estrutura pronta para upload de fotos
-8. Dados persistidos com segurança
+1. Títulos e descrições não serão mais cortados abruptamente
+2. Usuários poderão expandir descrições longas com "ver mais"
+3. Espaçamentos consistentes em mobile e desktop
+4. Botão "Início" voltará ao topo do feed corretamente
+5. Cards com visual mais limpo e organizado
+6. Melhor legibilidade em todas as resoluções

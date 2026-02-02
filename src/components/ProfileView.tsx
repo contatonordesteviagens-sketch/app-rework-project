@@ -196,21 +196,24 @@ const ProfileView: React.FC = () => {
       <div className="flex border-t border-border">
         <button
           onClick={() => setActiveTab('posts')}
-          className={`flex-1 py-3 flex justify-center ${activeTab === 'posts' ? 'border-b-2 border-foreground' : ''}`}
+          className={`flex-1 py-3 flex items-center justify-center gap-2 ${activeTab === 'posts' ? 'border-b-2 border-foreground' : ''}`}
         >
-          <Grid size={22} className={activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'} />
+          <Grid size={20} className={activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'} />
+          <span className={`text-sm font-medium ${activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'}`}>Publicações</span>
         </button>
         <button
           onClick={() => setActiveTab('tagged')}
-          className={`flex-1 py-3 flex justify-center ${activeTab === 'tagged' ? 'border-b-2 border-foreground' : ''}`}
+          className={`flex-1 py-3 flex items-center justify-center gap-2 ${activeTab === 'tagged' ? 'border-b-2 border-foreground' : ''}`}
         >
-          <Tag size={22} className={activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'} />
+          <Tag size={20} className={activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'} />
+          <span className={`text-sm font-medium ${activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'}`}>Marcados</span>
         </button>
         <button
           onClick={() => setActiveTab('saved')}
-          className={`flex-1 py-3 flex justify-center ${activeTab === 'saved' ? 'border-b-2 border-foreground' : ''}`}
+          className={`flex-1 py-3 flex items-center justify-center gap-2 ${activeTab === 'saved' ? 'border-b-2 border-foreground' : ''}`}
         >
-          <Bookmark size={22} className={activeTab === 'saved' ? 'text-foreground' : 'text-muted-foreground'} />
+          <Bookmark size={20} className={activeTab === 'saved' ? 'text-foreground' : 'text-muted-foreground'} />
+          <span className={`text-sm font-medium ${activeTab === 'saved' ? 'text-foreground' : 'text-muted-foreground'}`}>Salvos</span>
         </button>
       </div>
 

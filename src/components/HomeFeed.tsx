@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Heart, MessageCircle, Send, Bookmark, Star, Search,
-  SlidersHorizontal, X, ChevronRight, Zap, RefreshCw, Loader2
+  Heart, Send, Bookmark, Star, Search,
+  SlidersHorizontal, X, Zap, RefreshCw, Loader2
 } from 'lucide-react';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { usePosts, getCategoryLabel, CATEGORY_OPTIONS, DbPost } from '@/hooks/usePosts';
@@ -67,13 +67,6 @@ const HomeFeed: React.FC = () => {
     const { error } = await toggleFavorite(postId);
     if (!error && !isFavorited(postId)) {
       showToast("✓ Post salvo nos seus favoritos!");
-    }
-  };
-
-  const handleStartChat = async (userId: string) => {
-    const { conversationId, error } = await startConversation(userId);
-    if (!error && conversationId) {
-      navigate('/messages');
     }
   };
 
@@ -236,7 +229,6 @@ const HomeFeed: React.FC = () => {
             isFavorited={isFavorited(post.id)}
             onBookmark={() => handleBookmark(post.id)}
             onHighlight={() => handleHighlight(post.id)}
-            onStartChat={() => handleStartChat(post.user_id)}
           />
         ))}
 
@@ -269,10 +261,9 @@ interface PostCardProps {
   isFavorited: boolean;
   onBookmark: () => void;
   onHighlight: () => void;
-  onStartChat: () => void;
 }
 
-const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHighlight, onStartChat }) => {
+const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHighlight }) => {
   return (
     <div className={`post-card ${post.is_highlighted ? 'post-card-highlighted' : ''}`}>
       {/* Post Header */}
@@ -368,26 +359,14 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
         <div className="flex items-center justify-between mb-3">
           <div className="flex gap-4 text-foreground">
             <Heart size={22} className="cursor-pointer hover:text-destructive transition-colors" />
-            <MessageCircle
-              size={22}
-              className="cursor-pointer hover:text-accent transition-colors"
-              onClick={onStartChat}
-            />
             <Send size={22} className="cursor-pointer hover:text-accent transition-colors" />
           </div>
           <ContactButtons
             whatsapp={post.profile_whatsapp}
             instagram={post.profile_instagram || post.instagram_handle}
-            onChat={onStartChat}
             compact
           />
         </div>
-        <button
-          onClick={onStartChat}
-          className="w-full flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-2.5 rounded-2xl text-xs font-black hover:opacity-90 transition-all active:scale-95 shadow-md"
-        >
-          Contatar <ChevronRight size={14} />
-        </button>
       </div>
     </div>
   );

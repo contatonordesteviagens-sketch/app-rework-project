@@ -11,7 +11,6 @@ interface ContactButtonsProps {
 const ContactButtons: React.FC<ContactButtonsProps> = ({
   whatsapp,
   instagram,
-  onChat,
   compact = false
 }) => {
   const openWhatsApp = () => {

@@ -187,7 +187,8 @@ const ProfileView: React.FC = () => {
                         location: profile.location,
                         instagram_handle: profile.instagram_handle,
                         whatsapp: profile.whatsapp,
-                        profile_emoji: profile.profile_emoji || '🧑‍💼'
+                        profile_emoji: profile.profile_emoji || '🧑‍💼',
+                        type: profile.type
                       });
                       setIsEditing(true);
                     }}

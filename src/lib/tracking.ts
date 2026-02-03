@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
  */
 export async function trackEvent(targetUserId: string, eventType: string) {
     try {
-        const { error } = await supabase.rpc('track_event', {
+        const { error } = await (supabase.rpc as any)('track_event', {
             target_user_id: targetUserId,
             event_type: eventType
         });

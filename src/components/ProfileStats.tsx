@@ -1,5 +1,5 @@
 import React from 'react';
-import { TrendingUp, Eye, MousePointerClick, Award, Target } from 'lucide-react';
+import { TrendingUp, Eye, MousePointerClick, Award, Target, Zap } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 interface StatCardProps {
@@ -123,6 +123,3 @@ const ProfileStats: React.FC = () => {
 
 export default ProfileStats;
 
-function Zap(arg0: { size: number; }): React.ReactNode {
-    throw new Error('Function not implemented.');
-}

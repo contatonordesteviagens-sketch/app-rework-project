@@ -14,6 +14,38 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_events: {
+        Row: {
+          created_at: string | null
+          event_type: string
+          id: string
+          user_id: string | null
+          xp_gained: number | null
+        }
+        Insert: {
+          created_at?: string | null
+          event_type: string
+          id?: string
+          user_id?: string | null
+          xp_gained?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          event_type?: string
+          id?: string
+          user_id?: string | null
+          xp_gained?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_events_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       conversations: {
         Row: {
           created_at: string | null
@@ -171,8 +203,10 @@ export type Database = {
           credits: number
           id: string
           instagram_handle: string | null
+          level: number | null
           location: string | null
           name: string
+          profile_views: number | null
           rating: number | null
           type: Database["public"]["Enums"]["user_type"]
           updated_at: string | null
@@ -180,6 +214,8 @@ export type Database = {
           username: string
           verified: boolean | null
           whatsapp: string | null
+          whatsapp_clicks: number | null
+          xp: number | null
         }
         Insert: {
           avatar?: string | null
@@ -189,8 +225,10 @@ export type Database = {
           credits?: number
           id?: string
           instagram_handle?: string | null
+          level?: number | null
           location?: string | null
           name: string
+          profile_views?: number | null
           rating?: number | null
           type?: Database["public"]["Enums"]["user_type"]
           updated_at?: string | null
@@ -198,6 +236,8 @@ export type Database = {
           username: string
           verified?: boolean | null
           whatsapp?: string | null
+          whatsapp_clicks?: number | null
+          xp?: number | null
         }
         Update: {
           avatar?: string | null
@@ -207,8 +247,10 @@ export type Database = {
           credits?: number
           id?: string
           instagram_handle?: string | null
+          level?: number | null
           location?: string | null
           name?: string
+          profile_views?: number | null
           rating?: number | null
           type?: Database["public"]["Enums"]["user_type"]
           updated_at?: string | null
@@ -216,6 +258,8 @@ export type Database = {
           username?: string
           verified?: boolean | null
           whatsapp?: string | null
+          whatsapp_clicks?: number | null
+          xp?: number | null
         }
         Relationships: []
       }
@@ -224,7 +268,26 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      add_xp: {
+        Args: { event_name: string; user_id_input: string; xp_amount: number }
+        Returns: undefined
+      }
+      get_top_professionals: {
+        Args: { limit_count?: number }
+        Returns: {
+          level: number
+          name: string
+          profile_emoji: string
+          score: number
+          user_id: string
+          username: string
+          verified: boolean
+        }[]
+      }
+      track_event: {
+        Args: { event_type: string; target_user_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       post_type: "SERVICE" | "OPPORTUNITY"

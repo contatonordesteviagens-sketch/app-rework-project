@@ -4,6 +4,7 @@ import { Home, PlusSquare, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
+import TopProfessionals from './TopProfessionals';
 
 const Layout: React.FC = () => {
   const location = useLocation();
@@ -91,8 +92,20 @@ const Layout: React.FC = () => {
         </header>
 
         {/* Main Content */}
-        <main className="flex-1 pb-20 md:pb-6 max-w-7xl w-full mx-auto">
-          <Outlet />
+        <main className="flex-1 pb-20 md:pb-6 w-full mx-auto px-0 md:px-6">
+          <div className={`flex gap-6 max-w-7xl mx-auto ${location.pathname === '/' ? 'md:grid md:grid-cols-[1fr_320px]' : ''}`}>
+            {/* Primary content */}
+            <div className="flex-1 min-w-0">
+              <Outlet />
+            </div>
+
+            {/* Right Sidebar - only on home page, hidden on mobile */}
+            {location.pathname === '/' && (
+              <aside className="hidden md:block w-80 sticky top-24 self-start">
+                <TopProfessionals />
+              </aside>
+            )}
+          </div>
         </main>
 
         {/* Mobile Bottom Navigation - hidden on desktop */}

@@ -27,7 +27,8 @@ const DesktopSidebar: React.FC = () => {
     { path: '/', icon: Home, label: 'Início' },
     { path: '/create', icon: PlusSquare, label: 'Criar' },
     { path: '/profile', icon: User, label: 'Perfil' },
-    { path: '/admin', icon: User, label: 'PAINEL ADMINISTRATIVO' }, // Traduzido e visível
+    // Only show admin link if user is admin
+    ...(isAdmin ? [{ path: '/admin', icon: User, label: 'PAINEL ADMINISTRATIVO' }] : []),
   ];
 
   return (
@@ -92,6 +93,12 @@ const DesktopSidebar: React.FC = () => {
               <p className="text-2xs text-muted-foreground truncate">
                 @{profile?.username || 'user'}
               </p>
+              {/* Level Badge */}
+              {(profile as any)?.level && (
+                <span className="text-[10px] bg-yellow-500/10 text-yellow-600 px-1.5 py-0.5 rounded font-black uppercase tracking-wider flex items-center gap-0.5">
+                  ⭐ Nv.{(profile as any)?.level || 1}
+                </span>
+              )}
               {profile?.type === 'PROFESSIONAL' ? (
                 <span className="text-[10px] bg-accent/10 text-accent px-1.5 py-0.5 rounded font-black uppercase tracking-wider">
                   PRO ⭐

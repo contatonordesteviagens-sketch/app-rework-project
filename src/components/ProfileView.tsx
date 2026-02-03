@@ -118,6 +118,17 @@ const ProfileView: React.FC = () => {
                   onChange={(e) => setEditData({ ...editData, location: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
+
+                {/* Type Selector - NOVO */}
+                <select
+                  value={editData.type}
+                  onChange={(e) => setEditData({ ...editData, type: e.target.value as any })}
+                  className="w-full p-2 bg-secondary border border-border rounded-lg text-sm font-semibold"
+                >
+                  <option value="PROFESSIONAL">💼 Sou Profissional (Ofereço Serviços)</option>
+                  <option value="CLIENT">🏢 Sou Contratante (Procuro Serviços)</option>
+                </select>
+
                 <input
                   type="text"
                   placeholder="@instagram"
@@ -137,7 +148,7 @@ const ProfileView: React.FC = () => {
               <div className="w-full mb-4">
                 <h2 className="font-bold text-sm md:text-base mb-1 text-foreground">{profile.name}</h2>
                 <p className="text-xs md:text-sm text-muted-foreground mb-2">
-                  @{profile.username} • {profile.type === 'PROFESSIONAL' ? 'Prestador de Serviço' : 'Contratante'}
+                  @{profile.username}
                 </p>
                 <p className="text-sm md:text-base text-foreground mb-3">{profile.bio || 'Sem bio ainda'}</p>
                 <div className="flex flex-wrap gap-2 text-xs md:text-sm text-accent font-medium">

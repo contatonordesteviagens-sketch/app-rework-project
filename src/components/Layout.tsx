@@ -6,6 +6,7 @@ import { useTheme } from '@/contexts/ThemeContext';
 import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
 import TopProfessionals from './TopProfessionals';
+import FloatingActions from './FloatingActions';
 
 const Layout: React.FC = () => {
   const location = useLocation();
@@ -73,6 +74,19 @@ const Layout: React.FC = () => {
             </h1>
           </div>
           <div className="flex items-center gap-4">
+            {/* Theme Toggle - Desktop */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 hover:bg-secondary rounded-full transition-colors"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? (
+                <Sun size={22} className="text-yellow-500" />
+              ) : (
+                <Moon size={22} className="text-slate-700" />
+              )}
+            </button>
+
             {profile ? (
               <div className="flex items-center gap-2 bg-secondary px-4 py-2 rounded-xl border border-border">
                 <span className="text-xs uppercase font-black text-muted-foreground">Créditos:</span>
@@ -150,6 +164,9 @@ const Layout: React.FC = () => {
         </nav>
       </div>
       <OnboardingTutorial />
+
+      {/* Floating Actions */}
+      <FloatingActions />
     </div>
   );
 };

@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePosts, getCategoryLabel } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
 import EmojiPicker from './EmojiPicker';
+import ProfileStats from './ProfileStats';
 
 const ProfileView: React.FC = () => {
   const { profile, updateProfile } = useAuth();
@@ -218,7 +219,12 @@ const ProfileView: React.FC = () => {
         </div>
       </div>
 
-      {/* Tab navigation */}
+      {/* Profile Stats - Premium Analytics */}
+      <div className="px-5 md:px-8">
+        <ProfileStats />
+      </div>
+
+      {/* Tabs - Posts / Tagged / Saved */}
       <div className="flex border-t border-border">
         <button
           onClick={() => setActiveTab('posts')}

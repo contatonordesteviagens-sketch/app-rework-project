@@ -17,11 +17,11 @@ interface Profile {
   completed_projects: number;
   instagram_handle: string;
   whatsapp: string;
-  // New fields
   profile_emoji: string;
   level: number;
   xp: number;
-  clicks_received: number;
+  profile_views: number;
+  whatsapp_clicks: number;
   created_at: string;
   updated_at: string;
 }

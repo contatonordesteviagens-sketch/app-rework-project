@@ -115,13 +115,9 @@ const HomeFeed: React.FC = () => {
         }
 
         case 'recommended': {
-          // Score based on: profile views + whatsapp clicks + level
-          const scoreA = ((a.profiles as any)?.profile_views || 0) +
-            ((a.profiles as any)?.whatsapp_clicks || 0) * 2 +
-            ((a.profiles as any)?.level || 1) * 10;
-          const scoreB = ((b.profiles as any)?.profile_views || 0) +
-            ((b.profiles as any)?.whatsapp_clicks || 0) * 2 +
-            ((b.profiles as any)?.level || 1) * 10;
+          // Sort by rating and highlighted status as proxy for "recommended"
+          const scoreA = (a.rating || 0) + (a.is_highlighted ? 10 : 0);
+          const scoreB = (b.rating || 0) + (b.is_highlighted ? 10 : 0);
           return scoreB - scoreA;
         }
 
@@ -370,7 +366,4 @@ const HomeFeed: React.FC = () => {
   );
 };
 
-import PostCard from './PostCard';
-
-// Removed internal PostCard definition
 export default HomeFeed;

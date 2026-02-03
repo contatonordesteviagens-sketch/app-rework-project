@@ -24,7 +24,7 @@ const TopProfessionals: React.FC = () => {
 
     const fetchTopProfessionals = async () => {
         setIsLoading(true);
-        const { data, error } = await supabase.rpc('get_top_professionals', { limit_count: 10 });
+        const { data, error } = await (supabase.rpc as any)('get_top_professionals', { limit_count: 10 });
 
         if (!error && data) {
             setProfessionals(data);

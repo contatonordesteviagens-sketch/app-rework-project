@@ -232,7 +232,7 @@ const HomeFeed: React.FC = () => {
       </div>
 
       {/* Feed Grid - responsive */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 p-3 md:p-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 p-3 md:p-5 mt-12">
         {filteredPosts.map((post) => (
           <PostCard
             key={post.id}
@@ -266,7 +266,4 @@ const HomeFeed: React.FC = () => {
   );
 };
 
-import PostCard from './PostCard';
-
-// Removed internal PostCard definition
 export default HomeFeed;

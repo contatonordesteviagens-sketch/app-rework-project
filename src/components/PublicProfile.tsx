@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Settings, Grid, Tag, Bookmark, Share2, Star, MessageCircle, MapPin } from 'lucide-react';
+import { Share2, Star, MessageCircle, MapPin, Grid as GridIcon, Instagram, List, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { usePosts, getCategoryLabel, DbPost } from '@/hooks/usePosts';
+import { usePosts, DbPost } from '@/hooks/usePosts';
 import { useToast } from '@/hooks/use-toast';
-import { getCategoryColor } from '@/lib/categoryColors';
 import { Skeleton } from '@/components/ui/skeleton';
+import PostCard from './PostCard';
 
 interface PublicProfile {
     user_id: string;
@@ -18,7 +18,6 @@ interface PublicProfile {
     whatsapp: string;
     profile_emoji: string;
     type: 'PROFESSIONAL' | 'CONTRACTOR';
-    completed_projects: number;
 }
 
 const PublicProfile: React.FC = () => {
@@ -29,6 +28,7 @@ const PublicProfile: React.FC = () => {
     const [profile, setProfile] = useState<PublicProfile | null>(null);
     const [posts, setPosts] = useState<DbPost[]>([]);
     const [isLoading, setIsLoading] = useState(true);
+    const [viewMode, setViewMode] = useState<'feed' | 'grid'>('feed');
 
     useEffect(() => {
         async function fetchProfile() {
@@ -79,25 +79,30 @@ const PublicProfile: React.FC = () => {
             try {
                 await navigator.share({
                     title: `Conheça ${profile?.name} no B2bico`,
-                    text: `Veja o perfil profissional de ${profile?.name}`,
                     url
                 });
-                toast({ title: "Compartilhado!", description: "Perfil compartilhado com sucesso." });
             } catch (err) {
                 console.error("Error sharing", err);
             }
         } else {
             await navigator.clipboard.writeText(url);
-            toast({ title: "Link copiado!", description: "Link do perfil copiado para a área de transferência." });
+            toast({ title: "Link copiado!", description: "Link do perfil copiado." });
         }
     };
 
     const handleWhatsApp = () => {
         if (profile?.whatsapp) {
             const number = profile.whatsapp.replace(/\D/g, '');
-            window.open(`https://wa.me/${number}?text=Olá, vi seu perfil no B2bico!`, '_blank');
+            window.open(`https://wa.me/${number}?text=Olá ${profile.name}, vi seu perfil no B2bico!`, '_blank');
         } else {
-            toast({ title: "Sem WhatsApp", description: "Este usuário não cadastrou um WhatsApp." });
+            toast({ title: "Sem WhatsApp", description: "Usuário não informou WhatsApp." });
+        }
+    };
+
+    const handleInstagram = () => {
+        if (profile?.instagram_handle) {
+            const handle = profile.instagram_handle.replace('@', '');
+            window.open(`https://instagram.com/${handle}`, '_blank');
         }
     };
 
@@ -108,16 +113,6 @@ const PublicProfile: React.FC = () => {
                 <div className="space-y-3 w-full max-w-md flex flex-col items-center">
                     <Skeleton className="h-8 w-48" />
                     <Skeleton className="h-4 w-32" />
-                    <Skeleton className="h-16 w-full" />
-                    <div className="flex gap-4 w-full justify-center">
-                        <Skeleton className="h-12 w-32 rounded-xl" />
-                        <Skeleton className="h-12 w-32 rounded-xl" />
-                    </div>
-                </div>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4 w-full max-w-4xl mt-8">
-                    {[1, 2, 3, 4, 5, 6].map(i => (
-                        <Skeleton key={i} className="aspect-square rounded-xl" />
-                    ))}
                 </div>
             </div>
         );
@@ -126,121 +121,141 @@ const PublicProfile: React.FC = () => {
     if (!profile) return null;
 
     return (
-        <div className="min-h-screen bg-background pb-20 animate-in fade-in duration-700">
-            {/* Cover / Background decoration */}
-            <div className="h-48 brand-gradient-bg w-full relative overflow-hidden">
-                <div className="absolute inset-0 bg-black/10 backdrop-blur-[2px]" />
-                <div className="absolute -bottom-16 left-1/2 -translate-x-1/2">
-                    {/* Unique Profile Avatar Design */}
-                    <div className="relative group">
-                        <div className="absolute inset-0 bg-gradient-to-tr from-yellow-400 to-purple-600 rounded-full blur-md opacity-70 group-hover:opacity-100 transition-opacity duration-1000 animate-pulse" />
-                        <div className="w-32 h-32 rounded-full bg-card border-4 border-background relative z-10 flex items-center justify-center text-7xl shadow-2xl">
-                            {profile.profile_emoji || '👋'}
+        <div className="min-h-screen bg-background pb-20 animate-in fade-in duration-500">
+            {/* Minimalist Header */}
+            <div className="sticky top-0 z-40 bg-background/80 backdrop-blur-md border-b border-border px-4 py-3 flex items-center justify-between">
+                <button onClick={() => navigate(-1)} className="p-2 -ml-2 hover:bg-secondary rounded-full">
+                    <ArrowLeft size={20} />
+                </button>
+                <span className="font-bold text-sm">{profile.username}</span>
+                <button onClick={handleShare}>
+                    <Share2 size={20} />
+                </button>
+            </div>
+
+            <div className="pt-8 px-6 flex flex-col items-center text-center max-w-2xl mx-auto">
+                {/* Avatar with Glow */}
+                <div className="relative mb-4">
+                    <div className="absolute inset-0 bg-accent/20 rounded-full blur-xl transform scale-110" />
+                    <div className="w-28 h-28 rounded-full bg-card border-4 border-background relative z-10 flex items-center justify-center text-6xl shadow-xl">
+                        {profile.profile_emoji || '👋'}
+                    </div>
+                    {profile.type === 'PROFESSIONAL' && (
+                        <div className="absolute bottom-0 right-0 bg-accent text-white p-1 rounded-full border-2 border-background z-20" title="PRO">
+                            <Star size={12} fill="white" />
                         </div>
-                        {profile.type === 'PROFESSIONAL' && (
-                            <div className="absolute bottom-2 right-0 bg-accent text-white p-1.5 rounded-full border-4 border-background z-20 shadow-lg" title="Usuário PRO">
-                                <Star size={16} fill="white" />
+                    )}
+                </div>
+
+                <h1 className="text-2xl font-bold text-foreground mb-1">
+                    {profile.name}
+                </h1>
+
+                {profile.bio && (
+                    <p className="text-sm text-muted-foreground leading-relaxed max-w-md mb-6">
+                        {profile.bio}
+                    </p>
+                )}
+
+                <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-muted-foreground mb-6">
+                    {profile.location && (
+                        <div className="flex items-center gap-1 bg-secondary px-3 py-1 rounded-full">
+                            <MapPin size={12} /> {profile.location}
+                        </div>
+                    )}
+                </div>
+
+                {/* Minimalist Action Bar */}
+                <div className="flex items-center justify-center gap-3 w-full max-w-xs mb-10">
+                    <button
+                        onClick={handleWhatsApp}
+                        className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 bg-foreground text-background hover:opacity-90 rounded-full font-bold text-sm transition-all shadow-sm"
+                    >
+                        <MessageCircle size={18} />
+                        WhatsApp
+                    </button>
+
+                    {profile.instagram_handle && (
+                        <button
+                            onClick={handleInstagram}
+                            className="p-2.5 bg-secondary text-foreground hover:bg-secondary/80 rounded-full border border-border transition-all"
+                            title="Instagram"
+                        >
+                            <Instagram size={20} />
+                        </button>
+                    )}
+
+                    <button
+                        onClick={() => toast({ title: "Salvo", description: "Perfil salvo nos favoritos." })}
+                        className="p-2.5 bg-secondary text-foreground hover:bg-secondary/80 rounded-full border border-border transition-all"
+                        title="Salvar Perfil"
+                    >
+                        <Bookmark size={20} />
+                    </button>
+                </div>
+            </div>
+
+            {/* Feed Toggle */}
+            <div className="max-w-xl mx-auto border-t border-border">
+                <div className="flex">
+                    <button
+                        onClick={() => setViewMode('feed')}
+                        className={`flex-1 py-3 flex justify-center border-b-2 transition-colors ${viewMode === 'feed' ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground'}`}
+                    >
+                        <List size={20} />
+                    </button>
+                    <button
+                        onClick={() => setViewMode('grid')}
+                        className={`flex-1 py-3 flex justify-center border-b-2 transition-colors ${viewMode === 'grid' ? 'border-foreground text-foreground' : 'border-transparent text-muted-foreground'}`}
+                    >
+                        <GridIcon size={20} />
+                    </button>
+                </div>
+            </div>
+
+            {/* Content Area */}
+            <div className="max-w-xl mx-auto min-h-[50vh] bg-secondary/30">
+                {viewMode === 'feed' ? (
+                    <div className="flex flex-col gap-4 py-4 px-2 md:px-0">
+                        {posts.length > 0 ? (
+                            posts.map(post => (
+                                // Inject profile data into post since we are on the profile page
+                                <PostCard
+                                    key={post.id}
+                                    post={{
+                                        ...post,
+                                        profile_name: profile.name,
+                                        profile_username: profile.username,
+                                        profile_avatar: undefined, // Emoji handles avatar
+                                        profile_emoji: profile.profile_emoji // Pass emoji if PostCard supports it (it should)
+                                    }}
+                                />
+                            ))
+                        ) : (
+                            <div className="text-center py-20 text-muted-foreground">
+                                <p>Nenhuma publicação ainda.</p>
                             </div>
                         )}
                     </div>
-                </div>
-            </div>
-
-            {/* Profile Content */}
-            <div className="pt-20 px-6 flex flex-col items-center text-center max-w-2xl mx-auto">
-                <h1 className="text-3xl font-black text-foreground mb-1 tracking-tight">
-                    {profile.name}
-                </h1>
-                <a
-                    href={`https://instagram.com/${profile.instagram_handle}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-sm font-semibold text-muted-foreground hover:text-accent transition-colors mb-4 flex items-center gap-1"
-                >
-                    @{profile.username}
-                </a>
-
-                {profile.bio ? (
-                    <p className="text-base text-foreground/80 leading-relaxed max-w-md mb-6 bg-secondary/30 p-4 rounded-2xl border border-border/50 backdrop-blur-sm">
-                        "{profile.bio}"
-                    </p>
                 ) : (
-                    <div className="mb-6 h-4" />
-                )}
-
-                <div className="flex flex-wrap items-center justify-center gap-4 text-sm font-bold text-muted-foreground mb-8">
-                    {profile.location && (
-                        <div className="flex items-center gap-1.5 bg-secondary px-3 py-1 rounded-full">
-                            <MapPin size={14} /> {profile.location}
-                        </div>
-                    )}
-                    <div className="flex items-center gap-1.5 bg-yellow-400/10 text-yellow-600 px-3 py-1 rounded-full border border-yellow-400/20">
-                        <Star size={14} fill="currentColor" /> 5.0
-                    </div>
-                </div>
-
-                {/* Primary Actions - Linktree Style */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full max-w-sm mb-12">
-                    <button
-                        onClick={handleWhatsApp}
-                        className="flex items-center justify-center gap-2 py-3.5 px-6 bg-[#25D366] hover:bg-[#128C7E] text-white rounded-xl font-bold shadow-lg shadow-green-500/20 transition-all active:scale-[0.98] w-full"
-                    >
-                        <MessageCircle size={20} />
-                        Chamar no WhatsApp
-                    </button>
-                    <button
-                        onClick={handleShare}
-                        className="flex items-center justify-center gap-2 py-3.5 px-6 bg-secondary hover:bg-secondary/80 text-foreground border border-border rounded-xl font-bold transition-all active:scale-[0.98] w-full"
-                    >
-                        <Share2 size={20} />
-                        Compartilhar Perfil
-                    </button>
-                </div>
-            </div>
-
-            {/* Services Grid */}
-            <div className="max-w-5xl mx-auto px-4">
-                <div className="flex items-center gap-3 mb-6">
-                    <div className="h-1 w-8 bg-accent rounded-full" />
-                    <h2 className="text-xl font-black text-foreground uppercase tracking-wider">Portfólio & Serviços</h2>
-                </div>
-
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-                    {posts.map((post) => {
-                        const catColor = getCategoryColor(post.category);
-                        return (
-                            <div key={post.id} className="group relative aspect-square bg-card rounded-2xl border border-border overflow-hidden hover:shadow-xl transition-all hover:scale-[1.02] cursor-pointer">
-                                <div className={`absolute top-3 right-3 z-10 px-2 py-1 rounded-md text-[10px] font-black uppercase ${post.type === 'SERVICE' ? 'bg-primary text-white' : 'bg-purple-600 text-white'}`}>
-                                    {post.type === 'SERVICE' ? 'Serviço' : 'Vaga'}
-                                </div>
-
-                                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-60 group-hover:opacity-80 transition-opacity" />
-
-                                <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-2 group-hover:translate-y-0 transition-transform">
-                                    <span className={`inline-block mb-1 text-[10px] font-bold px-1.5 py-0.5 rounded text-white/90 bg-white/20 backdrop-blur-md`}>
-                                        {catColor.icon} {getCategoryLabel(post.category)}
-                                    </span>
-                                    <p className="text-white font-bold text-sm line-clamp-2 leading-tight">
+                    <div className="grid grid-cols-3 gap-0.5">
+                        {posts.map((post) => (
+                            <div key={post.id} className="aspect-square bg-card relative group cursor-pointer border border-border/50">
+                                <div className="absolute inset-0 flex items-center justify-center text-center p-1">
+                                    <span className="text-[10px] font-bold text-muted-foreground line-clamp-3">
                                         {post.description}
-                                    </p>
-                                    <div className="mt-2 text-accent font-black text-lg">
-                                        R$ {((post.type === 'SERVICE' ? post.price_min : post.budget) || 0).toLocaleString()}
-                                    </div>
+                                    </span>
                                 </div>
                             </div>
-                        );
-                    })}
-                </div>
-
-                {posts.length === 0 && (
-                    <div className="py-16 text-center bg-secondary/30 rounded-3xl border border-dashed border-border">
-                        <Grid size={48} className="mx-auto mb-4 text-muted-foreground/30 animate-pulse" />
-                        <p className="text-muted-foreground font-medium">Nenhuma publicação encontrada.</p>
+                        ))}
                     </div>
                 )}
             </div>
         </div>
     );
 };
+
+// Start of Bookmark Icon fix (it was missing in import)
+import { Bookmark } from 'lucide-react';
 
 export default PublicProfile;

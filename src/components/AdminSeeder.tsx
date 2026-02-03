@@ -11,11 +11,12 @@ const AdminSeeder: React.FC = () => {
     const [progress, setProgress] = useState(0);
 
     // Auto-Run Seeder on Mount
-    React.useEffect(() => {
-        if (profile && !isSeeding && status.length === 0) {
-            handleSeed();
-        }
-    }, [profile]);
+    // Auto-Run Seeder on Mount
+    // React.useEffect(() => {
+    //     if (profile && !isSeeding && status.length === 0) {
+    //         handleSeed();
+    //     }
+    // }, [profile]);
 
     const CONTACT_PHONE = '85 9 9845-8995';
     const CONTACT_INSTA = 'LucasFerrari.pro';

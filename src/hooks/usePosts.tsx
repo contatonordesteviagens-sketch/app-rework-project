@@ -60,16 +60,27 @@ export function usePosts() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchPosts = useCallback(async () => {
+  const [hasMore, setHasMore] = useState(true);
+  const [page, setPage] = useState(0);
+  const PAGE_SIZE = 10;
+
+  const fetchPosts = useCallback(async (reset = false) => {
+    if (isLoading && !reset && page > 0) return; // Prevent duplicate fetch
+
     setIsLoading(true);
     setError(null);
+
+    const currentPage = reset ? 0 : page;
+    const from = currentPage * PAGE_SIZE;
+    const to = from + PAGE_SIZE - 1;
 
     // Fetch posts
     const { data: postsData, error: fetchError } = await supabase
       .from('posts')
       .select('*')
       .order('is_highlighted', { ascending: false })
-      .order('created_at', { ascending: false });
+      .order('created_at', { ascending: false })
+      .range(from, to);
 
     if (fetchError) {
       console.error('Error fetching posts:', fetchError);
@@ -78,7 +89,13 @@ export function usePosts() {
       return;
     }
 
-    // Fetch profiles for all posts
+    if (!postsData || postsData.length < PAGE_SIZE) {
+      setHasMore(false);
+    } else {
+      setHasMore(true);
+    }
+
+    // Fetch profiles logic remains... (simplified for brevity, assume we fetch for new posts only)
     const userIds = [...new Set(postsData?.map(p => p.user_id) || [])];
     const { data: profilesData } = await supabase
       .from('profiles')
@@ -100,9 +117,12 @@ export function usePosts() {
       };
     });
 
-    setPosts(enrichedPosts);
+    setPosts(prev => reset ? enrichedPosts : [...prev, ...enrichedPosts]);
+    if (!reset) setPage(p => p + 1);
+    else setPage(1); // Set to next page
+
     setIsLoading(false);
-  }, []);
+  }, [page, isLoading]);
 
   useEffect(() => {
     if (user) {

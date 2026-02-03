@@ -1,7 +1,8 @@
 import React from 'react';
 import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Home, PlusSquare, User, LogOut } from 'lucide-react';
+import { Home, PlusSquare, User, LogOut, Moon, Sun } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useTheme } from '@/contexts/ThemeContext';
 import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
 import TopProfessionals from './TopProfessionals';
@@ -10,6 +11,7 @@ const Layout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { profile, signOut } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const isActive = (path: string) => location.pathname === path;
 
   const navItems = [
@@ -31,6 +33,19 @@ const Layout: React.FC = () => {
             B2bico
           </Link>
           <div className="flex items-center gap-3">
+            {/* Theme Toggle */}
+            <button
+              onClick={toggleTheme}
+              className="p-2 hover:bg-secondary rounded-full transition-colors"
+              aria-label="Toggle theme"
+            >
+              {theme === 'dark' ? (
+                <Sun size={20} className="text-yellow-500" />
+              ) : (
+                <Moon size={20} className="text-slate-700" />
+              )}
+            </button>
+
             {profile ? (
               <div className="flex flex-col items-end leading-none bg-secondary px-3 py-1.5 rounded-xl border border-border/50">
                 <span className="text-2xs uppercase font-black text-muted-foreground/70">Créditos</span>

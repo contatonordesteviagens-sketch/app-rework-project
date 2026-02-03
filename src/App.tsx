@@ -5,6 +5,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { ThemeProvider } from './contexts/ThemeContext'; // Added ThemeProvider import
 import Layout from "@/components/Layout";
 import HomeFeed from "@/components/HomeFeed";
 import ProfileView from "@/components/ProfileView";
@@ -69,22 +70,24 @@ function AppRoutes() {
   );
 }
 
-const App = () => {
+function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ErrorBoundary>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <Sonner />
-            <BrowserRouter>
-              <AppRoutes />
-            </BrowserRouter>
-          </TooltipProvider>
-        </AuthProvider>
-      </ErrorBoundary>
-    </QueryClientProvider>
+    <ErrorBoundary>
+      <TooltipProvider>
+        <QueryClientProvider client={queryClient}>
+          <ThemeProvider>
+            <AuthProvider>
+              <BrowserRouter>
+                <AppRoutes />
+                <Toaster />
+                <Sonner />
+              </BrowserRouter>
+            </AuthProvider>
+          </ThemeProvider>
+        </QueryClientProvider>
+      </TooltipProvider>
+    </ErrorBoundary>
   );
-};
+}
 
 export default App;

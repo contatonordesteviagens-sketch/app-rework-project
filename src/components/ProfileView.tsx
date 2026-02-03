@@ -127,11 +127,22 @@ const ProfileView: React.FC = () => {
 
                 <input
                   type="text"
-                  placeholder="@instagram"
+                  placeholder="@instagram ou link"
                   value={editData.instagram_handle}
-                  onChange={(e) => setEditData({ ...editData, instagram_handle: e.target.value })}
+                  onChange={(e) => {
+                    // Extract handle if user pastes full URL
+                    let value = e.target.value;
+                    if (value.includes('instagram.com/')) {
+                      value = value.split('instagram.com/')[1].split('/')[0].split('?')[0];
+                    }
+                    if (value.startsWith('@')) {
+                      value = value.substring(1);
+                    }
+                    setEditData({ ...editData, instagram_handle: value });
+                  }}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
+                <p className="text-xs text-muted-foreground ml-1">Digite apenas seu usuário (sem @ ou link complete)</p>
                 <input
                   type="text"
                   placeholder="WhatsApp (com DDD)"

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Sparkles, Loader2, Info, ArrowRight, CheckCircle2, X } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, CATEGORY_OPTIONS } from '@/hooks/usePosts';
@@ -12,7 +12,11 @@ const JOB_TEMPLATE = "Estou procurando um profissional para um projeto. \n\nRequ
 const CreatePost: React.FC = () => {
   const navigate = useNavigate();
   const { profile, updateProfile } = useAuth();
-  const { createPost } = usePosts();
+  const { createPost, updatePost, posts } = usePosts(); // Added updatePost and posts from hook
+
+  const [searchParams] = useSearchParams();
+  const editId = searchParams.get('edit');
+  const existingPost = editId ? posts.find(p => p.id === editId) : null;
 
   const [step, setStep] = useState(1);
   const [type, setType] = useState<'SERVICE' | 'OPPORTUNITY'>('SERVICE');
@@ -28,6 +32,26 @@ const CreatePost: React.FC = () => {
     insta: profile?.instagram_handle || '',
     location: 'Remoto'
   });
+
+  // Populate form if editing
+  React.useEffect(() => {
+    if (existingPost) {
+      setType(existingPost.type);
+      setFormData({
+        category: existingPost.category,
+        title: existingPost.title || '',
+        description: existingPost.description || '',
+        priceMin: existingPost.price_min?.toString() || '',
+        priceMax: existingPost.price_max?.toString() || '',
+        budget: existingPost.budget?.toString() || '',
+        experience: existingPost.years_experience?.toString() || '1',
+        insta: existingPost.instagram_handle || profile?.instagram_handle || '',
+        location: existingPost.location || 'Remoto'
+      });
+      setStep(2); // Skip step 1 if editing
+    }
+  }, [existingPost, profile]);
+
   const [loading, setLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [terms, setTerms] = useState(false);
@@ -50,7 +74,7 @@ const CreatePost: React.FC = () => {
     // Auto-fill template based on type
     if (selectedType === 'SERVICE') {
       const template = `Olá, sou especialista nesta área.\n\n🧑‍💼 **Minha Experiência:**\nAtuo há X anos no mercado, com foco em qualidade e prazo.\n\n🛠️ **Metodologia:**\nTrabalho de forma organizada, entregando parciais e garantindo satisfação.\n\n📞 **Contato:**\nEntre em contato pelo botão abaixo para um orçamento sem compromisso!`;
-      setFormData(prev => ({ ...prev, description: template }));
+      setFormData(prev => ({ ...prev, description: prev.description || template }));
     } else {
       const template = `Procuramos profissional qualificado.\n\n📋 **Descrição da Vaga:**\nPrecisamos de alguém para atuar com [Habilidade Principal].\n\n✅ **Requisitos:**\n- Experiência prévia\n- Comprometimento\n\n💰 **Benefícios:**\n- Pagamento justo\n- Ambiente flexível`;
       setFormData(prev => ({ ...prev, description: template }));
@@ -60,7 +84,8 @@ const CreatePost: React.FC = () => {
   };
 
   const submit = async () => {
-    if (!profile || profile.credits < COST) {
+    // Skip credit check if editing
+    if (!editId && (!profile || profile.credits < COST)) {
       alert("Créditos insuficientes");
       return;
     }
@@ -87,23 +112,33 @@ const CreatePost: React.FC = () => {
         budget: parseFloat(formData.budget) || 0
       };
 
-    const { error } = await createPost(postData);
+    let error;
+
+    if (editId) {
+      const result = await updatePost(editId, postData);
+      error = result.error;
+    } else {
+      const result = await createPost(postData);
+      error = result.error;
+    }
 
     if (error) {
-      console.error('Error creating post:', error);
-      alert('Erro ao criar publicação. Tente novamente.');
+      console.error('Error saving post:', error);
+      alert('Erro ao salvar publicação. Tente novamente.');
       setIsSubmitting(false);
       return;
     }
 
-    // Deduct credits
-    await updateProfile({
-      credits: profile.credits - COST
-    });
+    if (!editId) {
+      // Deduct credits only for new posts
+      await updateProfile({
+        credits: profile!.credits - COST
+      });
 
-    // Track XP for creating a post
-    if (profile.user_id) {
-      await trackPostCreated(profile.user_id);
+      // Track XP for creating a post
+      if (profile!.user_id) {
+        await trackPostCreated(profile!.user_id);
+      }
     }
 
     setStep(4);

@@ -175,6 +175,19 @@ export function usePosts() {
     return { error };
   };
 
+  const updatePost = async (postId: string, updates: Partial<DbPost>) => {
+    const { error } = await supabase
+      .from('posts')
+      .update(updates)
+      .eq('id', postId);
+
+    if (!error) {
+      await fetchPosts();
+    }
+
+    return { error };
+  };
+
   return {
     posts,
     isLoading,
@@ -182,6 +195,7 @@ export function usePosts() {
     fetchPosts,
     createPost,
     highlightPost,
-    deletePost
+    deletePost,
+    updatePost
   };
 }

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Settings, Grid, Tag, Bookmark, Share2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, getCategoryLabel } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
@@ -54,9 +55,11 @@ const ProfileView: React.FC = () => {
                   onEmojiSelect={handleEmojiSelect}
                 />
               ) : (
-                <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-secondary border-2 border-accent flex items-center justify-center text-5xl md:text-6xl">
-                  {profile.profile_emoji || '🧑‍💼'}
-                </div>
+                <Link to={`/u/${profile.username}`}>
+                  <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-secondary border-2 border-accent flex items-center justify-center text-5xl md:text-6xl cursor-pointer hover:opacity-80 transition-opacity">
+                    {profile.profile_emoji || '🧑‍💼'}
+                  </div>
+                </Link>
               )}
             </div>
 
@@ -119,16 +122,6 @@ const ProfileView: React.FC = () => {
                   onChange={(e) => setEditData({ ...editData, location: e.target.value })}
                   className="w-full p-2 bg-secondary border border-border rounded-lg text-sm"
                 />
-
-                {/* Type Selector - NOVO */}
-                <select
-                  value={editData.type}
-                  onChange={(e) => setEditData({ ...editData, type: e.target.value as any })}
-                  className="w-full p-2 bg-secondary border border-border rounded-lg text-sm font-semibold"
-                >
-                  <option value="PROFESSIONAL">💼 Sou Profissional (Ofereço Serviços)</option>
-                  <option value="CLIENT">🏢 Sou Contratante (Procuro Serviços)</option>
-                </select>
 
                 <input
                   type="text"

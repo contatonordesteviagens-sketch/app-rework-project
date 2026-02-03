@@ -108,7 +108,7 @@ const ProfileStats: React.FC = () => {
                                 Impulsione seus posts para aparecer para +1000 pessoas
                             </p>
                             <Link
-                                to="/buy-credits"
+                                to="/credits"
                                 className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-xs font-bold rounded-full hover:opacity-90 transition-opacity"
                             >
                                 <Zap size={14} />

@@ -18,7 +18,8 @@ const ProfileView: React.FC = () => {
     location: profile?.location || '',
     instagram_handle: profile?.instagram_handle || '',
     whatsapp: profile?.whatsapp || '',
-    profile_emoji: profile?.profile_emoji || '🧑‍💼'
+    profile_emoji: profile?.profile_emoji || '🧑‍💼',
+    type: profile?.type || 'PROFESSIONAL' as 'PROFESSIONAL' | 'CLIENT'
   });
 
   const userPosts = posts.filter(p => p.user_id === profile?.user_id);

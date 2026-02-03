@@ -245,6 +245,7 @@ export function usePosts() {
     createPost,
     highlightPost,
     deletePost,
-    updatePost
+    updatePost,
+    hasMore
   };
 }

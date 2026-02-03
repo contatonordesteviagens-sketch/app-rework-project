@@ -23,7 +23,7 @@ interface FilterState {
 const HomeFeed: React.FC = () => {
   const navigate = useNavigate();
   const { profile, updateProfile } = useAuth();
-  const { posts, isLoading, fetchPosts, highlightPost } = usePosts();
+  const { posts, isLoading, fetchPosts, highlightPost, hasMore } = usePosts();
   const { isFavorited, toggleFavorite } = useFavorites();
 
   const [filters, setFilters] = useState<FilterState>({
@@ -130,14 +130,34 @@ const HomeFeed: React.FC = () => {
     return result;
   }, [filters, posts]);
 
-  if (isLoading) {
+  /* Infinite Scroll Logic */
+  const [sentinelRef, inView] = React.useState<HTMLDivElement | null>(null);
+
+  React.useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0].isIntersecting && !isLoading && hasMore) { // hasMore check requires updating the usePosts destructuring below
+          fetchPosts(); // triggers next page
+        }
+      },
+      { threshold: 1.0 }
+    );
+
+    if (sentinelRef) observer.observe(sentinelRef);
+    return () => observer.disconnect();
+  }, [sentinelRef, isLoading, fetchPosts]); // Add hasMore to deps if exposed
+
+  /* Update Destructuring */
+  // ... updated in top of component ...
+
+  if (isLoading && posts.length === 0) { // Only show full skeleton on initial load
     return <FeedSkeleton />;
   }
 
   return (
     <div
       ref={containerRef}
-      className="flex flex-col animate-in fade-in duration-500 relative min-h-screen overflow-y-auto pb-20"
+      className="flex flex-col animate-in fade-in duration-500 relative min-h-screen pb-20"
     >
       {/* Pull to Refresh Indicator */}
       <div
@@ -300,101 +320,60 @@ const HomeFeed: React.FC = () => {
         </div>
       </div>
 
-      {/* Feed Layout */}
-      <div className="p-4 md:p-6 space-y-8 max-w-7xl mx-auto w-full">
+      {/* Feed Layout - Clean Single Column */}
+      <div className="p-4 md:p-6 space-y-6 max-w-3xl mx-auto w-full">
         {/* Highlighted Posts Section */}
         {filteredPosts.filter(p => p.is_highlighted).length > 0 && (
-          <section className="animate-in slide-in-from-bottom duration-500">
-            <h2 className="text-lg font-black mb-4 flex items-center gap-2 text-foreground">
-              <Zap className="text-amber-500 fill-amber-500" size={20} />
-              Destaques Premium
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {filteredPosts.filter(p => p.is_highlighted).map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  isFavorited={isFavorited(post.id)}
-                  onBookmark={() => handleBookmark(post.id)}
-                  onHighlight={() => handleHighlight(post.id)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Main Feed Grid - Mixed for discovery or Sectioned */}
-        {/* We keep sections as requested but improve grid */}
-
-        {/* Services */}
-        {filteredPosts.filter(p => p.type === 'SERVICE' && !p.is_highlighted).length > 0 && (
-          <section className="animate-in slide-in-from-bottom duration-700">
-            <h2 className="text-lg font-black mb-4 flex items-center gap-2 text-foreground">
-              <Star className="text-primary" size={20} />
-              Profissionais Disponíveis
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {filteredPosts.filter(p => p.type === 'SERVICE' && !p.is_highlighted).map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  isFavorited={isFavorited(post.id)}
-                  onBookmark={() => handleBookmark(post.id)}
-                  onHighlight={() => handleHighlight(post.id)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Opportunities */}
-        {filteredPosts.filter(p => p.type === 'OPPORTUNITY' && !p.is_highlighted).length > 0 && (
-          <section className="animate-in slide-in-from-bottom duration-1000">
-            <h2 className="text-lg font-black mb-4 flex items-center gap-2 text-foreground">
-              <Send className="text-accent" size={20} />
-              Vagas Recentes
-            </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-              {filteredPosts.filter(p => p.type === 'OPPORTUNITY' && !p.is_highlighted).map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  isFavorited={isFavorited(post.id)}
-                  onBookmark={() => handleBookmark(post.id)}
-                  onHighlight={() => handleHighlight(post.id)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
-
-        {/* Empty State */}
-        {filteredPosts.length === 0 && (
-          <div className="col-span-full py-24 text-center flex flex-col items-center gap-4 text-muted-foreground animate-in fade-in zoom-in">
-            <div className="p-8 bg-secondary rounded-full">
-              <Search size={48} strokeWidth={1} />
-            </div>
-            <div>
-              <p className="text-lg font-black text-foreground mb-1">
-                {posts.length === 0 ? 'Ainda não há publicações' : 'Nenhum resultado encontrado'}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {posts.length === 0
-                  ? 'O feed será populado automaticamente em instantes.'
-                  : 'Tente ajustar seus filtros para ver mais resultados.'}
-              </p>
-            </div>
-            {posts.length === 0 && (
-              <button
-                onClick={() => navigate('/create')}
-                className="mt-4 px-6 py-3 brand-gradient-bg text-white font-bold rounded-xl shadow-lg hover:opacity-90 transition-opacity"
-              >
-                Criar primeira publicação
-              </button>
-            )}
+          <div className="space-y-4">
+            {filteredPosts.filter(p => p.is_highlighted).map((post) => (
+              <PostCard
+                key={post.id}
+                post={post}
+                isFavorited={isFavorited(post.id)}
+                onBookmark={() => handleBookmark(post.id)}
+                onHighlight={() => handleHighlight(post.id)}
+              />
+            ))}
           </div>
         )}
+
+        {/* Main Feed */}
+        <div className="space-y-4">
+          {filteredPosts.filter(p => !p.is_highlighted).map((post) => (
+            <PostCard
+              key={post.id}
+              post={post}
+              isFavorited={isFavorited(post.id)}
+              onBookmark={() => handleBookmark(post.id)}
+              onHighlight={() => handleHighlight(post.id)}
+            />
+          ))}
+        </div>
+
+        {/* Loading Sentinel */}
+        {isLoading && posts.length > 0 && (
+          <div className="py-6 flex justify-center">
+            <Loader2 size={32} className="animate-spin text-primary" />
+          </div>
+        )}
+
+        {/* Sentinel Element for Intersection Observer */}
+        <div ref={sentinelRef as any} className="h-10 w-full" />
       </div>
+
+      {/* Empty State */}
+      {!isLoading && filteredPosts.length === 0 && (
+        <div className="col-span-full py-24 text-center flex flex-col items-center gap-4 text-muted-foreground animate-in fade-in zoom-in">
+          <div className="p-8 bg-secondary rounded-full">
+            <Search size={48} strokeWidth={1} />
+          </div>
+          <div>
+            <p className="text-lg font-black text-foreground mb-1">
+              {posts.length === 0 ? 'Ainda não há publicações' : 'Nenhum resultado encontrado'}
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

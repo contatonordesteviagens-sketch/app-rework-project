@@ -13,6 +13,7 @@ import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
 import BuyCredits from "@/pages/BuyCredits";
+import ChallengesPage from "@/pages/ChallengesPage";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminGuard from "@/components/AdminGuard";
 import Terms from "@/pages/Terms";
@@ -53,6 +54,10 @@ function AppRoutes() {
         <Route
           path="credits"
           element={user ? <BuyCredits /> : <Navigate to="/auth" replace />}
+        />
+        <Route
+          path="challenges"
+          element={user ? <ChallengesPage /> : <Navigate to="/auth" replace />}
         />
 
         <Route

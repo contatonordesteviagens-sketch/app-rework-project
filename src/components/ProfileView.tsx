@@ -1,16 +1,18 @@
 import React, { useState } from 'react';
 import { Settings, Grid, Tag, Bookmark, Share2 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, getCategoryLabel } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
 import EmojiPicker from './EmojiPicker';
 import ProfileStats from './ProfileStats';
+import { getCategoryColor } from '@/lib/categoryColors';
 
 const ProfileView: React.FC = () => {
   const { profile, updateProfile } = useAuth();
-  const { posts } = usePosts();
+  const { posts, deletePost, fetchPosts } = usePosts();
   const { favorites } = useFavorites();
+  const navigate = useNavigate();
 
   const [activeTab, setActiveTab] = useState<'posts' | 'tagged' | 'saved'>('posts');
   const [isEditing, setIsEditing] = useState(false);
@@ -261,18 +263,50 @@ const ProfileView: React.FC = () => {
         </button>
       </div>
 
-      {/* Posts grid - responsive columns */}
-      <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-[1px] bg-border">
-        {(activeTab === 'posts' ? userPosts : activeTab === 'saved' ? savedPosts : []).map((post) => (
-          <div key={post.id} className="aspect-square bg-card flex items-center justify-center p-2">
-            <div className="w-full h-full bg-secondary border border-border rounded flex flex-col items-center justify-center text-2xs text-muted-foreground font-bold text-center p-2">
-              <span className={`text-3xs uppercase font-black mb-1 ${post.type === 'SERVICE' ? 'text-accent' : 'text-success'}`}>
-                {post.type === 'SERVICE' ? 'Serviço' : 'Vaga'}
-              </span>
-              <span className="line-clamp-2">{getCategoryLabel(post.category)}</span>
+      {/* Posts grid - responsive columns with EDITABLE posts */}
+      <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1 bg-border">
+        {(activeTab === 'posts' ? userPosts : activeTab === 'saved' ? savedPosts : []).map((post) => {
+          const categoryColor = getCategoryColor(post.category);
+          return (
+            <div key={post.id} className="aspect-square bg-card relative group overflow-hidden">
+              {/* Color Background */}
+              <div className={`w-full h-full ${categoryColor.bg} border ${categoryColor.border} flex flex-col items-center justify-center p-3 transition-all`}>
+                <span className="text-2xl mb-2">{categoryColor.icon}</span>
+                <span className={`text-3xs uppercase font-black mb-1 ${post.type === 'SERVICE' ? categoryColor.text : 'text-blue-600'}`}>
+                  {post.type === 'SERVICE' ? 'Serviço' : 'Vaga'}
+                </span>
+                <span className={`text-2xs font-bold text-center line-clamp-2 ${categoryColor.text}`}>
+                  {getCategoryLabel(post.category)}
+                </span>
+              </div>
+
+              {/* Edit Overlay on Hover */}
+              <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                <button
+                  onClick={() => {
+                    // TODO: Implementar edição (por enquanto redireciona para create com ID)
+                    navigate(`/create?edit=${post.id}`);
+                  }}
+                  className="px-3 py-1.5 bg-white text-black rounded-lg text-xs font-bold hover:bg-gray-200 transition-colors"
+                >
+                  ✏️ Editar
+                </button>
+                <button
+                  onClick={async () => {
+                    if (confirm('Deseja deletar esta publicação?')) {
+                      // TODO: Implementar delete
+                      await deletePost(post.id);
+                      await fetchPosts();
+                    }
+                  }}
+                  className="px-3 py-1.5 bg-red-500 text-white rounded-lg text-xs font-bold hover:bg-red-600 transition-colors"
+                >
+                  🗑️
+                </button>
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
 
         {/* Empty states */}
         {activeTab === 'posts' && userPosts.length === 0 && (

@@ -7,6 +7,7 @@ import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
 import TopProfessionals from './TopProfessionals';
 import FloatingActions from './FloatingActions';
+import Footer from './Footer';
 
 const Layout: React.FC = () => {
   const location = useLocation();
@@ -151,19 +152,20 @@ const Layout: React.FC = () => {
               </div>
             </NavLink>
 
-            {/* Credits */}
+            {/* Challenges */}
             <NavLink
-              to="/credits"
-              className={`flex flex-col items-center justify-center h-full transition-all ${isActive('/credits') ? 'text-foreground' : 'text-muted-foreground'
+              to="/challenges"
+              className={`flex flex-col items-center justify-center h-full transition-all ${isActive('/challenges') ? 'text-foreground' : 'text-muted-foreground'
                 }`}
             >
-              <div className="relative">
-                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isActive('/credits')
-                  ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white scale-110'
-                  : 'bg-secondary text-foreground'
-                  }`}>
-                  <span className="text-xs font-black">{profile?.credits || 0}</span>
-                </div>
+              <div className={`transition-all ${isActive('/challenges') ? 'scale-110' : ''}`}>
+                {isActive('/challenges') ? (
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center">
+                    <span className="text-lg">🏆</span>
+                  </div>
+                ) : (
+                  <span className="text-2xl">🏆</span>
+                )}
               </div>
             </NavLink>
 
@@ -183,6 +185,9 @@ const Layout: React.FC = () => {
             </NavLink>
           </div>
         </nav>
+
+        {/* Footer */}
+        <Footer />
       </div>
       <OnboardingTutorial />
 

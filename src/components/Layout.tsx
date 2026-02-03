@@ -179,7 +179,7 @@ const Layout: React.FC = () => {
                 : 'border-2 border-transparent'
                 }`}>
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
-                  {profile?.profile_emoji || '🧑‍💼'}
+                  🧑‍💼
                 </div>
               </div>
             </NavLink>

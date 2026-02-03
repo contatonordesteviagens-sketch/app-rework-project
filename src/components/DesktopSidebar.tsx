@@ -87,7 +87,7 @@ const DesktopSidebar: React.FC = () => {
         {/* User info */}
         <div className="flex items-center gap-3 p-3 rounded-xl hover:bg-secondary/50 transition-colors">
           <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
-            {profile?.profile_emoji || '🧑‍💼'}
+            🧑‍💼
           </div>
           <div className="flex flex-col min-w-0 flex-1">
             <p className="text-sm font-bold truncate flex items-center gap-1">

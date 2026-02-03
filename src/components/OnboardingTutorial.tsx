@@ -12,7 +12,7 @@ const OnboardingTutorial: React.FC = () => {
     if (!profile || profile.level > 1 || !isOpen) return null;
 
     // Basic checks
-    const hasCompletedProfile = profile.bio && profile.profile_emoji !== '🧑‍💼';
+    const hasCompletedProfile = Boolean(profile.bio);
     const hasPosted = profile.completed_projects > 0;
     const hasShared = false;
 

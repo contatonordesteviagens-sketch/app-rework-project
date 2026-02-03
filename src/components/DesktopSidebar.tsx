@@ -2,6 +2,7 @@ import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, PlusSquare, User, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import GamificationPanel from './GamificationPanel';
 
 const DesktopSidebar: React.FC = () => {
   const location = useLocation();
@@ -46,28 +47,29 @@ const DesktopSidebar: React.FC = () => {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4">
-        <ul className="space-y-1">
+      <nav className="flex-1 p-4 overflow-y-auto hide-scrollbar">
+        <ul className="space-y-1 mb-6">
           {navItems.map(({ path, icon: Icon, label }) => (
             <li key={path}>
               <Link
                 to={path}
                 onClick={(e) => handleNavClick(path, e)}
-                className={`flex items-center gap-4 px-4 py-3 rounded-xl transition-all ${isActive(path)
-                  ? 'bg-secondary text-foreground font-bold'
-                  : 'text-muted-foreground hover:bg-secondary/50 hover:text-foreground'
+                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive(path)
+                    ? 'bg-accent text-accent-foreground font-bold shadow-sm'
+                    : 'text-foreground hover:bg-secondary'
                   }`}
               >
-                <Icon
-                  size={24}
-                  strokeWidth={isActive(path) ? 2.5 : 2}
-                  className={isActive(path) ? 'text-accent' : ''}
-                />
-                <span className="text-sm">{label}</span>
+                <Icon size={22} strokeWidth={isActive(path) ? 2.5 : 2} />
+                <span className="text-sm font-semibold">{label}</span>
               </Link>
             </li>
           ))}
         </ul>
+
+        {/* Gamification Panel - Desktop Only */}
+        <div className="mb-4">
+          <GamificationPanel />
+        </div>
       </nav>
 
       {/* User section */}

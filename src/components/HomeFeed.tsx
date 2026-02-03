@@ -10,6 +10,7 @@ import { useFavorites } from '@/hooks/useFavorites';
 import { useAuth } from '@/hooks/useAuth';
 import ContactButtons from './ContactButtons';
 import PostCard from './PostCard';
+import { FeedSkeleton } from './FeedSkeleton';
 
 interface FilterState {
   search: string;
@@ -129,8 +130,6 @@ const HomeFeed: React.FC = () => {
     return result;
   }, [filters, posts]);
 
-  import { FeedSkeleton } from './FeedSkeleton';
-  // ...
   if (isLoading) {
     return <FeedSkeleton />;
   }

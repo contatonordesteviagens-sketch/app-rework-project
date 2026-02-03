@@ -68,6 +68,21 @@ const AdminDashboard: React.FC = () => {
         }
     };
 
+    const [selectedUser, setSelectedUser] = useState<any>(null);
+
+    const handleVerifyUser = async (user: any) => {
+        const newStatus = !user.verified;
+        const { error } = await supabase.from('profiles').update({ verified: newStatus }).eq('id', user.id);
+
+        if (error) {
+            toast({ title: "Erro ao atualizar", variant: "destructive" });
+        } else {
+            toast({ title: newStatus ? "Usuário Verificado! ✅" : "Verificação Removida", className: "bg-green-500 text-white" });
+            setRecentUsers(recentUsers.map(u => u.id === user.id ? { ...u, verified: newStatus } : u));
+            if (selectedUser?.id === user.id) setSelectedUser({ ...selectedUser, verified: newStatus });
+        }
+    };
+
     return (
         <div className="min-h-screen bg-background p-6 animate-in fade-in">
             <h1 className="text-3xl font-black text-foreground mb-8 flex items-center gap-2">
@@ -129,8 +144,9 @@ const AdminDashboard: React.FC = () => {
                             <tbody className="divide-y divide-border">
                                 {recentUsers.map(user => (
                                     <tr key={user.id} className="hover:bg-secondary/30 transition-colors">
-                                        <td className="p-4 font-bold flex items-center gap-2">
+                                        <td className="p-4 font-bold flex items-center gap-2 cursor-pointer" onClick={() => setSelectedUser(user)}>
                                             <span className="text-xl">{user.profile_emoji}</span> {user.name}
+                                            {user.verified && <span className="text-accent">✓</span>}
                                         </td>
                                         <td className="p-4">
                                             <span className={`px-2 py-1 rounded text-2xs font-black uppercase ${user.type === 'PROFESSIONAL' ? 'bg-accent/10 text-accent' : 'bg-green-500/10 text-green-600'}`}>
@@ -141,9 +157,16 @@ const AdminDashboard: React.FC = () => {
                                             {user.username} <br />
                                             <span className="text-xs opacity-70">{user.whatsapp || 'Sem zap'}</span>
                                         </td>
-                                        <td className="p-4 text-right">
+                                        <td className="p-4 text-right flex justify-end gap-2">
                                             <button
-                                                onClick={() => handleBanUser(user.user_id)}
+                                                onClick={() => setSelectedUser(user)}
+                                                className="p-2 text-foreground hover:bg-secondary rounded"
+                                                title="Ver Detalhes"
+                                            >
+                                                <FileText size={18} />
+                                            </button>
+                                            <button
+                                                onClick={(e) => { e.stopPropagation(); handleBanUser(user.user_id); }}
                                                 className="p-2 text-destructive hover:bg-destructive/10 rounded"
                                                 title="Banir/Excluir"
                                             >
@@ -192,6 +215,55 @@ const AdminDashboard: React.FC = () => {
                             </tbody>
                         </table>
                     )}
+                </div>
+            )}
+
+            {/* User Details Modal */}
+            {selectedUser && (
+                <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 animate-in fade-in">
+                    <div className="bg-card w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+                        <div className="p-6 border-b border-border flex justify-between items-center">
+                            <h2 className="text-xl font-black flex items-center gap-2">
+                                <span className="text-2xl">{selectedUser.profile_emoji}</span>
+                                {selectedUser.name}
+                            </h2>
+                            <button onClick={() => setSelectedUser(null)} className="p-2 hover:bg-secondary rounded-full">
+                                <span className="font-bold">✕</span>
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div className="grid grid-cols-2 gap-4">
+                                <div className="p-3 bg-secondary rounded-xl">
+                                    <p className="text-2xs font-bold uppercase text-muted-foreground">Username</p>
+                                    <p className="font-bold">@{selectedUser.username}</p>
+                                </div>
+                                <div className="p-3 bg-secondary rounded-xl">
+                                    <p className="text-2xs font-bold uppercase text-muted-foreground">Tipo</p>
+                                    <p className="font-bold">{selectedUser.type}</p>
+                                </div>
+                                <div className="p-3 bg-secondary rounded-xl">
+                                    <p className="text-2xs font-bold uppercase text-muted-foreground">Créditos</p>
+                                    <p className="font-bold text-accent">{selectedUser.credits}</p>
+                                </div>
+                                <div className="p-3 bg-secondary rounded-xl">
+                                    <p className="text-2xs font-bold uppercase text-muted-foreground">Location</p>
+                                    <p className="font-bold">{selectedUser.location || 'N/A'}</p>
+                                </div>
+                            </div>
+
+                            <div className="p-4 border border-border rounded-xl">
+                                <p className="text-2xs font-bold uppercase text-muted-foreground mb-1">Bio</p>
+                                <p className="text-sm italic text-muted-foreground">"{selectedUser.bio || 'Sem bio'}"</p>
+                            </div>
+
+                            <button
+                                onClick={() => handleVerifyUser(selectedUser)}
+                                className={`w-full py-3 rounded-xl font-bold flex items-center justify-center gap-2 transition-colors ${selectedUser.verified ? 'bg-secondary text-foreground hover:bg-destructive/10 hover:text-destructive' : 'bg-green-500 text-white hover:bg-green-600'}`}
+                            >
+                                {selectedUser.verified ? 'Remover Verificado ❌' : 'Verificar Usuário ✅'}
+                            </button>
+                        </div>
+                    </div>
                 </div>
             )}
         </div>

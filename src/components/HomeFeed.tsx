@@ -9,6 +9,7 @@ import { usePosts, getCategoryLabel, CATEGORY_OPTIONS, DbPost } from '@/hooks/us
 import { useFavorites } from '@/hooks/useFavorites';
 import { useAuth } from '@/hooks/useAuth';
 import ContactButtons from './ContactButtons';
+import PostCard from './PostCard';
 
 interface FilterState {
   search: string;
@@ -265,123 +266,7 @@ const HomeFeed: React.FC = () => {
   );
 };
 
-// Separate PostCard component for better organization
-interface PostCardProps {
-  post: DbPost;
-  isFavorited: boolean;
-  onBookmark: () => void;
-  onHighlight: () => void;
-}
+import PostCard from './PostCard';
 
-const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHighlight }) => {
-  const [expanded, setExpanded] = useState(false);
-  const descriptionLength = post.description?.length || 0;
-  const shouldTruncate = descriptionLength > 100;
-
-  return (
-    <div className={`bg-card rounded-xl overflow-hidden border transition-all hover:shadow-md ${post.is_highlighted ? 'border-accent ring-1 ring-accent/20' : 'border-border'}`}>
-      {/* Highlight badge - positioned at top */}
-      {post.is_highlighted && (
-        <div className="flex items-center justify-center gap-1 px-3 py-1.5 brand-gradient-bg text-white text-2xs font-black uppercase tracking-tight">
-          <Zap size={10} fill="white" /> Destaque b2bico
-        </div>
-      )}
-
-      {/* Post Body */}
-      <div className="p-4">
-        {/* Header: Category + Type Badge */}
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-2xs font-black text-accent uppercase tracking-wide truncate flex-1">
-            {getCategoryLabel(post.category)}
-          </span>
-          <span className={`px-2 py-0.5 rounded text-2xs font-black uppercase shrink-0 ${post.type === 'SERVICE'
-            ? 'bg-accent/10 text-accent'
-            : 'bg-success-light text-success'
-            }`}>
-            {post.type === 'SERVICE' ? 'Expert' : 'Vaga'}
-          </span>
-        </div>
-
-        {/* Title */}
-        <h3 className="text-sm md:text-base font-bold text-foreground leading-snug mb-2 line-clamp-2">
-          {post.type === 'SERVICE'
-            ? `Especialista em ${getCategoryLabel(post.category)}`
-            : post.title}
-        </h3>
-
-        {/* Description - expandable */}
-        <div className="mb-3">
-          <p className={`text-xs text-muted-foreground leading-relaxed ${expanded ? '' : 'line-clamp-2'}`}>
-            {post.description}
-          </p>
-          {shouldTruncate && (
-            <button
-              onClick={() => setExpanded(!expanded)}
-              className="text-xs font-bold text-accent hover:underline mt-1 transition-colors"
-            >
-              {expanded ? 'ver menos' : 'ver mais'}
-            </button>
-          )}
-        </div>
-
-        {/* Price and Rating Row */}
-        <div className="flex items-end justify-between mb-3 gap-2">
-          <div className="flex flex-col">
-            <span className="text-2xs text-muted-foreground font-bold uppercase">Valor Médio</span>
-            <span className="text-lg font-black text-foreground">
-              R$ {((post.type === 'SERVICE' ? post.price_min : post.budget) || 0).toLocaleString()}
-            </span>
-          </div>
-
-          {post.type === 'SERVICE' && (
-            <div className="flex items-center gap-1 bg-warning-light px-2 py-1 rounded">
-              <Star size={12} className="text-warning fill-warning" />
-              <span className="text-xs font-bold text-warning-foreground">
-                {post.rating || 0}
-              </span>
-            </div>
-          )}
-        </div>
-
-        {/* Actions Row */}
-        <div className="flex items-center justify-between pt-3 border-t border-border">
-          <div className="flex items-center gap-2">
-            <button
-              onClick={onBookmark}
-              className="p-1.5 rounded hover:bg-secondary transition-colors"
-            >
-              <Heart
-                size={18}
-                className={`transition-colors ${isFavorited
-                  ? 'text-destructive fill-destructive'
-                  : 'text-muted-foreground hover:text-foreground'
-                  }`}
-              />
-            </button>
-            <button className="p-1.5 rounded hover:bg-secondary transition-colors">
-              <Send size={18} className="text-muted-foreground hover:text-foreground transition-colors" />
-            </button>
-          </div>
-
-          <ContactButtons
-            whatsapp={post.profile_whatsapp}
-            instagram={post.profile_instagram || post.instagram_handle}
-            compact
-          />
-        </div>
-
-        {/* Highlight CTA for services without highlight */}
-        {post.type === 'SERVICE' && !post.is_highlighted && (
-          <button
-            onClick={onHighlight}
-            className="w-full mt-3 flex items-center justify-center gap-1.5 py-2 bg-secondary hover:bg-accent/10 text-muted-foreground hover:text-accent rounded-lg text-2xs font-bold uppercase transition-all border border-transparent hover:border-accent/20"
-          >
-            <Zap size={10} /> Destacar por 10 créditos
-          </button>
-        )}
-      </div>
-    </div>
-  );
-};
-
+// Removed internal PostCard definition
 export default HomeFeed;

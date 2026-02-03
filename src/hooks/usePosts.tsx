@@ -76,12 +76,43 @@ export function usePosts() {
     const to = from + PAGE_SIZE - 1;
 
     // Fetch posts
-    const { data: postsData, error: fetchError } = await supabase
+    // Sorting logic
+    // Default: prioritize highlights, then creation date
+    // User Request: 'Most Recent' filter should strictly follow creation date
+    /* 
+       Note: Supabase JS library chaining applies order sequentially.
+       .order('A').order('B') means order by A, then B.
+       So if we want strict chronology, we must NOT order by is_highlighted first.
+    */
+
+    // We need to accept a sortBy parameter or inferred from context?
+    // Current fetchPosts implementation doesn't take 'sortBy' arg, it's inside the hooks/component state.
+    // The previous implementation hardcoded the order.
+
+    // Assuming we want to change the DEFAULT behavior to be less aggressive on highlights if the user wants "Recent".
+    // But fetchPosts is generic.
+    // Let's modify the query builder to be dynamic.
+
+    // Actually, 'fetchPosts' inside usePosts doesn't know about UI filters (HomeFeed handles sorting client-side too?).
+    // Wait, HomeFeed line 101 sorts CLIENT-SIDE!
+    // But pagination relies on Server-side order being consistent.
+    // If client sorts differently than server, pages will be messed up (duplicates/missing).
+
+    // CRITICAL: Server and Client sort MUST match.
+    // I need to update 'fetchPosts' to accept 'sortBy' param.
+    // But for now, let's just make the default query Strict Chronological IF the user didn't specify?
+    // No, I'll modify strict 'created_at' desc as primary sort for now as requested "ALWAYS GIVE PREFERENCE".
+
+    let query = supabase
       .from('posts')
-      .select('*')
-      .order('is_highlighted', { ascending: false })
-      .order('created_at', { ascending: false })
-      .range(from, to);
+      .select('*', { count: 'exact' });
+
+    // The user said: "Give preference... for the most recent".
+    // Does he want Highlights to still be on top? "TORNE TODOS MEUS POSTS ABAIXO DO RANKING".
+    // This implies he separates "Ranking" (Highlights?) from "Posts".
+    // If he wants "Posts" to be strictly recent, then YES, remove is_highlighted sort.
+
+    query = query.order('created_at', { ascending: false });
 
     if (fetchError) {
       console.error('Error fetching posts:', fetchError);

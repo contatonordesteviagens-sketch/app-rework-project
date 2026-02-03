@@ -11,6 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import ContactButtons from './ContactButtons';
 import PostCard from './PostCard';
 import { FeedSkeleton } from './FeedSkeleton';
+import TopProfessionals from './TopProfessionals';
 
 interface FilterState {
   search: string;
@@ -325,6 +326,11 @@ const HomeFeed: React.FC = () => {
 
       {/* Feed Layout - Clean Single Column */}
       <div className="p-4 md:p-6 space-y-6 max-w-3xl mx-auto w-full">
+        {/* Top Professionals Ranking - Added back as requested */}
+        <section className="mb-6">
+          <TopProfessionals />
+        </section>
+
         {/* Highlighted Posts Section */}
         {filteredPosts.filter(p => p.is_highlighted).length > 0 && (
           <div className="space-y-4">

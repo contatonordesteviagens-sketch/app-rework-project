@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from './useAuth';
+import type { TablesUpdate } from '@/integrations/supabase/types';
 
 export interface DbPost {
   id: string;
@@ -176,9 +177,37 @@ export function usePosts() {
   };
 
   const updatePost = async (postId: string, updates: Partial<DbPost>) => {
+    type PostUpdate = TablesUpdate<'posts'>;
+
+    // DbPost contém campos “enriquecidos” (profile_*) e tipos mais soltos;
+    // então montamos um payload estritamente compatível com o update da tabela.
+    const dbUpdates: PostUpdate = {};
+
+    if (updates.type !== undefined) dbUpdates.type = updates.type as PostUpdate['type'];
+    if (updates.category !== undefined) dbUpdates.category = updates.category as PostUpdate['category'];
+    if (updates.location !== undefined) dbUpdates.location = updates.location;
+    if (updates.description !== undefined) dbUpdates.description = updates.description;
+
+    if (updates.years_experience !== undefined) dbUpdates.years_experience = updates.years_experience;
+    if (updates.price_min !== undefined) dbUpdates.price_min = updates.price_min;
+    if (updates.price_max !== undefined) dbUpdates.price_max = updates.price_max;
+    if (updates.instagram_handle !== undefined) dbUpdates.instagram_handle = updates.instagram_handle;
+
+    if (updates.title !== undefined) dbUpdates.title = updates.title;
+    if (updates.budget !== undefined) dbUpdates.budget = updates.budget;
+
+    if (updates.is_highlighted !== undefined) dbUpdates.is_highlighted = updates.is_highlighted;
+    if (updates.rating !== undefined) dbUpdates.rating = updates.rating;
+    if (updates.ranking !== undefined) dbUpdates.ranking = updates.ranking;
+
+    // Nada para atualizar
+    if (Object.keys(dbUpdates).length === 0) {
+      return { error: null };
+    }
+
     const { error } = await supabase
       .from('posts')
-      .update(updates)
+      .update(dbUpdates)
       .eq('id', postId);
 
     if (!error) {

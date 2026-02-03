@@ -16,6 +16,7 @@ interface FilterState {
   category: string;
   type: 'ALL' | 'SERVICE' | 'OPPORTUNITY';
   maxPrice: number;
+  sortBy: 'recent' | 'priceAsc' | 'priceDesc' | 'recommended';
 }
 
 const HomeFeed: React.FC = () => {
@@ -28,7 +29,8 @@ const HomeFeed: React.FC = () => {
     search: '',
     category: '',
     type: 'ALL',
-    maxPrice: 20000
+    maxPrice: 20000,
+    sortBy: 'recent'
   });
 
   const [notification, setNotification] = useState<string | null>(null);
@@ -82,7 +84,7 @@ const HomeFeed: React.FC = () => {
   };
 
   const filteredPosts = useMemo(() => {
-    return posts.filter(post => {
+    let result = posts.filter(post => {
       const matchSearch = post.description.toLowerCase().includes(filters.search.toLowerCase()) ||
         (post.type === 'OPPORTUNITY' && post.title?.toLowerCase().includes(filters.search.toLowerCase()));
       const matchCat = !filters.category || post.category === filters.category;
@@ -93,6 +95,42 @@ const HomeFeed: React.FC = () => {
 
       return matchSearch && matchCat && matchType && matchPrice;
     });
+
+    // Apply sorting
+    result.sort((a, b) => {
+      switch (filters.sortBy) {
+        case 'recent':
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+
+        case 'priceAsc': {
+          const priceA = a.type === 'SERVICE' ? (a.price_min || 0) : (a.budget || 0);
+          const priceB = b.type === 'SERVICE' ? (b.price_min || 0) : (b.budget || 0);
+          return priceA - priceB;
+        }
+
+        case 'priceDesc': {
+          const priceA = a.type === 'SERVICE' ? (a.price_min || 0) : (a.budget || 0);
+          const priceB = b.type === 'SERVICE' ? (b.price_min || 0) : (b.budget || 0);
+          return priceB - priceA;
+        }
+
+        case 'recommended': {
+          // Score based on: profile views + whatsapp clicks + level
+          const scoreA = ((a.profiles as any)?.profile_views || 0) +
+            ((a.profiles as any)?.whatsapp_clicks || 0) * 2 +
+            ((a.profiles as any)?.level || 1) * 10;
+          const scoreB = ((b.profiles as any)?.profile_views || 0) +
+            ((b.profiles as any)?.whatsapp_clicks || 0) * 2 +
+            ((b.profiles as any)?.level || 1) * 10;
+          return scoreB - scoreA;
+        }
+
+        default:
+          return 0;
+      }
+    });
+
+    return result;
   }, [filters, posts]);
 
   if (isLoading) {
@@ -229,21 +267,87 @@ const HomeFeed: React.FC = () => {
             </button>
           ))}
         </div>
+
+        {/* Sort Options */}
+        <div className="mt-3">
+          <select
+            value={filters.sortBy}
+            onChange={(e) => setFilters({ ...filters, sortBy: e.target.value as any })}
+            className="w-full px-3 py-2 text-xs font-semibold rounded-lg bg-secondary border border-border hover:bg-border transition-colors"
+          >
+            <option value="recent">📅 Mais Recentes</option>
+            <option value="priceAsc">💰 Menor Preço</option>
+            <option value="priceDesc">💎 Maior Preço</option>
+            <option value="recommended">⭐ Recomendados</option>
+          </select>
+        </div>
       </div>
 
-      {/* Feed Grid - responsive */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 p-3 md:p-5">
-        {filteredPosts.map((post) => (
-          <PostCard
-            key={post.id}
-            post={post}
-            isFavorited={isFavorited(post.id)}
-            onBookmark={() => handleBookmark(post.id)}
-            onHighlight={() => handleHighlight(post.id)}
-          />
-        ))}
 
-        {/* Empty state */}
+      {/* Feed Sections */}
+      <div className="p-4 md:p-6 space-y-8">
+        {/* Highlighted Posts */}
+        {filteredPosts.filter(p => p.is_highlighted).length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-foreground">
+              <Zap className="text-yellow-500" size={20} />
+              🏆 Em Destaque
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {filteredPosts.filter(p => p.is_highlighted).map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  isFavorited={isFavorited(post.id)}
+                  onBookmark={() => handleBookmark(post.id)}
+                  onHighlight={() => handleHighlight(post.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Services */}
+        {filteredPosts.filter(p => p.type === 'SERVICE' && !p.is_highlighted).length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-foreground">
+              💼 Serviços Disponíveis
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredPosts.filter(p => p.type === 'SERVICE' && !p.is_highlighted).map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  isFavorited={isFavorited(post.id)}
+                  onBookmark={() => handleBookmark(post.id)}
+                  onHighlight={() => handleHighlight(post.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Opportunities */}
+        {filteredPosts.filter(p => p.type === 'OPPORTUNITY' && !p.is_highlighted).length > 0 && (
+          <section>
+            <h2 className="text-lg font-bold mb-4 flex items-center gap-2 text-foreground">
+              📢 Vagas e Oportunidades
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredPosts.filter(p => p.type === 'OPPORTUNITY' && !p.is_highlighted).map((post) => (
+                <PostCard
+                  key={post.id}
+                  post={post}
+                  isFavorited={isFavorited(post.id)}
+                  onBookmark={() => handleBookmark(post.id)}
+                  onHighlight={() => handleHighlight(post.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Empty State */}
         {filteredPosts.length === 0 && (
           <div className="col-span-full py-24 text-center flex flex-col items-center gap-4 text-muted-foreground">
             <div className="p-6 bg-secondary rounded-full">

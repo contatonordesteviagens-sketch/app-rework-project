@@ -6,7 +6,6 @@ import { useTheme } from '@/contexts/ThemeContext';
 import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
 import TopProfessionals from './TopProfessionals';
-import FloatingActions from './FloatingActions';
 import Footer from './Footer';
 
 const Layout: React.FC = () => {
@@ -32,7 +31,7 @@ const Layout: React.FC = () => {
         {/* Mobile Header - hidden on desktop */}
         <header className="md:hidden sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border px-4 py-3 flex justify-between items-center h-16 safe-top shadow-sm">
           <Link to="/" className="text-xl font-semibold tracking-tight text-foreground">
-            B2bico ⭐
+            B2bico
           </Link>
           <div className="flex items-center gap-3">
             {/* Theme Toggle */}
@@ -190,9 +189,6 @@ const Layout: React.FC = () => {
         <Footer />
       </div>
       <OnboardingTutorial />
-
-      {/* Floating Actions */}
-      <FloatingActions />
     </div>
   );
 };

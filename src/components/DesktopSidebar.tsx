@@ -38,7 +38,7 @@ const DesktopSidebar: React.FC = () => {
       <div className="p-6 border-b border-border/50">
         <Link to="/" className="px-6 py-6 flex items-center gap-2">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            B2bico
+            B2bico ⭐
           </h1>
         </Link>
         <p className="text-xs text-muted-foreground font-bold tracking-wide uppercase">
@@ -55,8 +55,8 @@ const DesktopSidebar: React.FC = () => {
                 to={path}
                 onClick={(e) => handleNavClick(path, e)}
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${isActive(path)
-                    ? 'bg-accent text-accent-foreground font-bold shadow-sm'
-                    : 'text-foreground hover:bg-secondary'
+                  ? 'bg-accent text-accent-foreground font-bold shadow-sm'
+                  : 'text-foreground hover:bg-secondary'
                   }`}
               >
                 <Icon size={22} strokeWidth={isActive(path) ? 2.5 : 2} />

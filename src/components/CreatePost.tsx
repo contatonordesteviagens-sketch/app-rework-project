@@ -4,6 +4,7 @@ import { Sparkles, Loader2, Info, ArrowRight, CheckCircle2, X } from 'lucide-rea
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, CATEGORY_OPTIONS } from '@/hooks/usePosts';
 import ConfirmModal from './ConfirmModal';
+import { trackPostCreated } from '@/lib/tracking';
 
 const SERVICE_TEMPLATE = "Sou especialista nesta área e ofereço um serviço de alta qualidade. \n\nExperiência: [X] anos\nDiferencial: [Seu diferencial]\n\nEntre em contato para discutirmos seu projeto!";
 const JOB_TEMPLATE = "Estou procurando um profissional para um projeto. \n\nRequisitos: [Listar requisitos]\nPrazo: [Data/Prazo]\n\nPor favor, envie seu portfólio e proposta.";
@@ -99,6 +100,11 @@ const CreatePost: React.FC = () => {
     await updateProfile({
       credits: profile.credits - COST
     });
+
+    // Track XP for creating a post
+    if (profile.user_id) {
+      await trackPostCreated(profile.user_id);
+    }
 
     setStep(4);
     setTimeout(() => navigate('/'), 2000);

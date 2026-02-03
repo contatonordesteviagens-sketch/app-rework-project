@@ -1,19 +1,26 @@
 import React from 'react';
 import ContactGuard from './ContactGuard';
+import { trackWhatsAppClick } from '@/lib/tracking';
 
 interface ContactButtonsProps {
   whatsapp?: string;
   instagram?: string;
   compact?: boolean;
+  profileUserId?: string; // For XP tracking
 }
 
 const ContactButtons: React.FC<ContactButtonsProps> = ({
   whatsapp,
   instagram,
-  compact = false
+  compact = false,
+  profileUserId
 }) => {
   const openWhatsApp = () => {
     if (!whatsapp) return;
+    // Track XP for profile owner
+    if (profileUserId) {
+      trackWhatsAppClick(profileUserId);
+    }
     // Clean phone number (remove non-digits)
     const phone = whatsapp.replace(/\D/g, '');
     // Add Brazil country code if not present

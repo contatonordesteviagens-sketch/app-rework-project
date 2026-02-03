@@ -14,6 +14,8 @@ import AuthPage from "@/components/auth/AuthPage";
 import BuyCredits from "@/pages/BuyCredits";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminGuard from "@/components/AdminGuard";
+import Terms from "@/pages/Terms";
+import PrivacyPolicy from "@/pages/PrivacyPolicy";
 
 const queryClient = new QueryClient();
 
@@ -56,6 +58,10 @@ function AppRoutes() {
           path="admin"
           element={user ? <AdminGuard><AdminDashboard /></AdminGuard> : <Navigate to="/auth" replace />}
         />
+
+        {/* Legal pages - public access */}
+        <Route path="terms" element={<Terms />} />
+        <Route path="privacy" element={<PrivacyPolicy />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

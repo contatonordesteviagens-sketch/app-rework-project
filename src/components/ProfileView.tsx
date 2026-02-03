@@ -147,8 +147,26 @@ const ProfileView: React.FC = () => {
                 <p className="text-sm md:text-base text-foreground mb-3">{profile.bio || 'Sem bio ainda'}</p>
                 <div className="flex flex-wrap gap-2 text-xs md:text-sm text-accent font-medium">
                   <span>📍 {profile.location}</span>
-                  {profile.instagram_handle && <span>📸 @{profile.instagram_handle}</span>}
-                  {profile.whatsapp && <span>📱 {profile.whatsapp}</span>}
+                  {profile.instagram_handle && (
+                    <a
+                      href={`https://instagram.com/${profile.instagram_handle.replace('@', '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline flex items-center gap-1"
+                    >
+                      📸 @{profile.instagram_handle.replace('@', '')}
+                    </a>
+                  )}
+                  {profile.whatsapp && (
+                    <a
+                      href={`https://wa.me/${profile.whatsapp.replace(/\D/g, '')}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:underline flex items-center gap-1"
+                    >
+                      📱 {profile.whatsapp}
+                    </a>
+                  )}
                 </div>
               </div>
             )}

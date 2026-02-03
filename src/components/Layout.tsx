@@ -32,18 +32,10 @@ const Layout: React.FC = () => {
           </Link>
           <div className="flex items-center gap-3">
             {profile ? (
-              <>
-                <div className="flex flex-col items-end leading-none bg-secondary px-3 py-1.5 rounded-xl border border-border/50">
-                  <span className="text-2xs uppercase font-black text-muted-foreground/70">Créditos</span>
-                  <span className="text-xs font-black text-foreground">{profile.credits || 0}</span>
-                </div>
-                <button
-                  onClick={signOut}
-                  className="p-2 text-muted-foreground hover:text-destructive transition-colors bg-secondary/50 rounded-full"
-                >
-                  <LogOut size={16} />
-                </button>
-              </>
+              <div className="flex flex-col items-end leading-none bg-secondary px-3 py-1.5 rounded-xl border border-border/50">
+                <span className="text-2xs uppercase font-black text-muted-foreground/70">Créditos</span>
+                <span className="text-xs font-black text-foreground">{profile.credits || 0}</span>
+              </div>
             ) : (
               <Link
                 to="/auth"
@@ -67,19 +59,10 @@ const Layout: React.FC = () => {
           </div>
           <div className="flex items-center gap-4">
             {profile ? (
-              <>
-                <div className="flex items-center gap-2 bg-secondary px-4 py-2 rounded-xl border border-border">
-                  <span className="text-xs uppercase font-black text-muted-foreground">Créditos:</span>
-                  <span className="text-sm font-bold text-foreground">{profile.credits || 0}</span>
-                </div>
-                <button
-                  onClick={signOut}
-                  className="flex items-center gap-2 px-4 py-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-xl transition-colors"
-                >
-                  <LogOut size={18} />
-                  <span className="text-sm font-medium">Sair</span>
-                </button>
-              </>
+              <div className="flex items-center gap-2 bg-secondary px-4 py-2 rounded-xl border border-border">
+                <span className="text-xs uppercase font-black text-muted-foreground">Créditos:</span>
+                <span className="text-sm font-bold text-foreground">{profile.credits || 0}</span>
+              </div>
             ) : (
               <Link
                 to="/auth"

@@ -85,7 +85,7 @@ const DesktopSidebar: React.FC = () => {
           <div className="w-10 h-10 rounded-full bg-accent/20 border-2 border-accent flex items-center justify-center text-2xl">
             {profile?.profile_emoji || '🧑‍💼'}
           </div>
-          <div className="flex flex-col min-w-0">
+          <div className="flex flex-col min-w-0 flex-1">
             <p className="text-sm font-bold truncate flex items-center gap-1">
               {profile?.name || 'Usuário'}
             </p>
@@ -110,13 +110,6 @@ const DesktopSidebar: React.FC = () => {
               )}
             </div>
           </div>
-          <button
-            onClick={signOut}
-            className="p-2 text-muted-foreground hover:text-foreground hover:bg-secondary rounded-lg transition-colors"
-            title="Sair"
-          >
-            <LogOut size={18} />
-          </button>
         </div>
       </div>
     </aside>

@@ -148,18 +148,18 @@ const ProfileView: React.FC = () => {
             )}
 
             {/* Action buttons */}
-            <div className="flex gap-2 w-full md:w-auto">
+            <div className="flex gap-2 w-full">
               {isEditing ? (
                 <>
                   <button
                     onClick={handleSaveProfile}
-                    className="flex-1 md:flex-none md:px-8 py-2 bg-accent text-white rounded-lg text-sm font-semibold hover:opacity-90 transition-colors"
+                    className="flex-1 px-4 py-2 brand-gradient-bg text-white font-bold rounded-xl hover:opacity-90 transition-opacity"
                   >
-                    Salvar
+                    Salvar Alterações
                   </button>
                   <button
                     onClick={() => setIsEditing(false)}
-                    className="flex-1 md:flex-none md:px-8 py-2 bg-secondary rounded-lg text-sm font-semibold text-foreground hover:bg-border transition-colors"
+                    className="px-4 py-2 bg-secondary text-muted-foreground font-medium rounded-xl hover:bg-secondary/80"
                   >
                     Cancelar
                   </button>

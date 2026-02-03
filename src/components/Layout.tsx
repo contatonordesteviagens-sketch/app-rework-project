@@ -31,7 +31,7 @@ const Layout: React.FC = () => {
         {/* Mobile Header - hidden on desktop */}
         <header className="md:hidden sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border px-4 py-3 flex justify-between items-center h-16 safe-top shadow-sm">
           <Link to="/" className="text-xl font-semibold tracking-tight text-foreground">
-            B2bico
+            B2bico ⭐
           </Link>
           <div className="flex items-center gap-3">
             {/* Theme Toggle */}
@@ -120,46 +120,67 @@ const Layout: React.FC = () => {
           </div>
         </main>
 
-        {/* Mobile Bottom Navigation - hidden on desktop */}
-        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border safe-bottom">
-          <div className="grid grid-cols-4 items-center h-16">
-            {navItems.map(({ path, icon: Icon, label }) => (
-              <NavLink
-                key={path}
-                to={path}
-                onClick={(e) => {
-                  if (path === '/' && location.pathname === '/') {
-                    e.preventDefault();
-                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                  } else if (path === '/') {
-                    setTimeout(() => {
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }, 100);
-                  }
-                }}
-                className={`flex flex-col items-center justify-center h-full transition-all ${isActive(path) ? 'text-foreground' : 'text-muted-foreground/50'
-                  }`}
-              >
-                {path === '/profile' ? (
-                  <div className={`w-7 h-7 rounded-full flex items-center justify-center text-lg ${isActive(path) ? 'bg-accent/20 border-2 border-accent' : 'bg-secondary'
-                    }`}>
-                    {profile?.profile_emoji || '🧑‍💼'}
-                  </div>
-                ) : path === '/create' ? (
-                  <div className={`p-2 rounded-xl transition-all ${isActive(path)
-                    ? 'brand-gradient-bg text-white shadow-lg scale-110'
-                    : 'bg-secondary text-muted-foreground'
-                    }`}>
-                    <Icon size={20} strokeWidth={2.5} />
-                  </div>
-                ) : (
-                  <Icon size={22} strokeWidth={isActive(path) ? 2.5 : 2} />
-                )}
-                {path !== '/create' && path !== '/profile' && (
-                  <span className="text-2xs font-medium mt-0.5">{label}</span>
-                )}
-              </NavLink>
-            ))}
+        {/* Mobile Bottom Navigation - Instagram Style */}
+        <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-card border-t border-border shadow-lg safe-bottom">
+          <div className="grid grid-cols-4 items-center h-14 px-2">
+            {/* Home */}
+            <NavLink
+              to="/"
+              onClick={(e) => {
+                if (location.pathname === '/') {
+                  e.preventDefault();
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+              }}
+              className={`flex flex-col items-center justify-center h-full transition-all ${isActive('/') ? 'text-foreground' : 'text-muted-foreground'
+                }`}
+            >
+              <Home size={24} strokeWidth={isActive('/') ? 2.5 : 2} fill={isActive('/') ? 'currentColor' : 'none'} />
+            </NavLink>
+
+            {/* Create */}
+            <NavLink
+              to="/create"
+              className={`flex flex-col items-center justify-center h-full transition-all`}
+            >
+              <div className={`p-2.5 rounded-xl transition-all ${isActive('/create')
+                ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white scale-105 shadow-lg'
+                : 'bg-transparent text-muted-foreground'
+                }`}>
+                <PlusSquare size={22} strokeWidth={2.5} />
+              </div>
+            </NavLink>
+
+            {/* Credits */}
+            <NavLink
+              to="/credits"
+              className={`flex flex-col items-center justify-center h-full transition-all ${isActive('/credits') ? 'text-foreground' : 'text-muted-foreground'
+                }`}
+            >
+              <div className="relative">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${isActive('/credits')
+                  ? 'bg-gradient-to-r from-yellow-500 to-orange-500 text-white scale-110'
+                  : 'bg-secondary text-foreground'
+                  }`}>
+                  <span className="text-xs font-black">{profile?.credits || 0}</span>
+                </div>
+              </div>
+            </NavLink>
+
+            {/* Profile */}
+            <NavLink
+              to="/profile"
+              className={`flex flex-col items-center justify-center h-full transition-all`}
+            >
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xl transition-all ${isActive('/profile')
+                ? 'border-2 border-foreground scale-105'
+                : 'border-2 border-transparent'
+                }`}>
+                <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
+                  {profile?.profile_emoji || '🧑‍💼'}
+                </div>
+              </div>
+            </NavLink>
           </div>
         </nav>
       </div>

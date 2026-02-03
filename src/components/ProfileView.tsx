@@ -22,17 +22,16 @@ const ProfileView: React.FC = () => {
     location: profile?.location || '',
     instagram_handle: profile?.instagram_handle || '',
     whatsapp: profile?.whatsapp || '',
-    profile_emoji: profile?.profile_emoji || '🧑‍💼',
+    
     type: profile?.type || 'PROFESSIONAL' as 'PROFESSIONAL' | 'CLIENT'
   });
 
   const userPosts = posts.filter(p => p.user_id === profile?.user_id);
   const savedPosts = posts.filter(p => favorites.includes(p.id));
 
-  const handleEmojiSelect = (emoji: string) => {
-    if (isEditing) {
-      setEditData({ ...editData, profile_emoji: emoji });
-    }
+  // Emoji selection is handled via category_emojis in a separate flow
+  const handleEmojiSelect = (_emoji: string) => {
+    // Not used in this component anymore
   };
 
   const handleSaveProfile = async () => {
@@ -51,18 +50,11 @@ const ProfileView: React.FC = () => {
           {/* Avatar section */}
           <div className="flex items-center justify-between w-full md:w-auto mb-6 md:mb-0">
             <div className="relative">
-              {isEditing ? (
-                <EmojiPicker
-                  selectedEmoji={editData.profile_emoji}
-                  onEmojiSelect={handleEmojiSelect}
-                />
-              ) : (
-                <Link to={`/u/${profile.username}`}>
-                  <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-secondary border-2 border-accent flex items-center justify-center text-5xl md:text-6xl cursor-pointer hover:opacity-80 transition-opacity">
-                    {profile.profile_emoji || '🧑‍💼'}
-                  </div>
-                </Link>
-              )}
+              <Link to={`/u/${profile.username}`}>
+                <div className="w-20 h-20 md:w-24 md:h-24 rounded-full bg-secondary border-2 border-accent flex items-center justify-center text-5xl md:text-6xl cursor-pointer hover:opacity-80 transition-opacity">
+                  🧑‍💼
+                </div>
+              </Link>
             </div>
 
             {/* Stats - visible on mobile next to avatar */}
@@ -211,7 +203,6 @@ const ProfileView: React.FC = () => {
                         location: profile.location,
                         instagram_handle: profile.instagram_handle,
                         whatsapp: profile.whatsapp,
-                        profile_emoji: profile.profile_emoji || '🧑‍💼',
                         type: profile.type
                       });
                       setIsEditing(true);

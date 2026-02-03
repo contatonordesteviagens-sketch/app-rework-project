@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Trophy, Target, Flame, TrendingUp, Award, Zap } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Challenge {
     id: string;
@@ -62,18 +62,10 @@ const GamificationPanel: React.FC = () => {
     };
 
     const loadStreak = async () => {
-        // Check last_active_date and calculate streak
-        if (profile?.last_active_date) {
-            const lastActive = new Date(profile.last_active_date);
-            const today = new Date();
-            const diffDays = Math.floor((today.getTime() - lastActive.getTime()) / (1000 * 60 * 60 * 24));
-
-            if (diffDays <= 1) {
-                setStreak(profile.streak_days || 0);
-            } else {
-                setStreak(0);
-            }
-        }
+        // Streak is calculated based on consecutive days of activity
+        // For now, we'll use a simple mock - this can be enhanced later
+        // by adding streak_days and last_active_date columns to profiles
+        setStreak(1); // Default streak
     };
 
     const loadLeaderboard = async () => {

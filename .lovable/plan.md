@@ -1,80 +1,24 @@
 
-# Plano de Correção: Layout, Espaçamentos e Navegação
+# Plano de Correção: Erros de Build e Espaçamentos do Feed
 
-## Resumo dos Problemas Identificados
+## Erros Identificados
 
-Analisando as capturas de tela, identifiquei os seguintes problemas:
+### 1. **Erro: Import duplicado do PostCard** (HomeFeed.tsx)
+- Linha 12: `import PostCard from './PostCard';`
+- Linha 269: `import PostCard from './PostCard';` (duplicado)
+- **Solução:** Remover o import duplicado da linha 269-271
 
-1. **Informações cortadas** - Títulos e descrições aparecem truncados sem indicação visual clara
-2. **Espaçamentos inadequados** - Cards precisam de melhor organização interna
-3. **Botão "Início" não funciona** - A navegação para o topo do feed não está funcionando corretamente
-4. **Cards muito densos no desktop** - Muita informação em pouco espaço
+### 2. **Erro: `err` é do tipo `unknown`** (stripe-webhook/index.ts)
+- Linha 26: `return new Response(err.message, { status: 400 })`
+- **Solução:** Adicionar type assertion: `(err as Error).message`
 
----
+### 3. **Erro: `revenue` não existe no tipo do state** (AdminDashboard.tsx)
+- Linha 8: `useState({ users: 0, posts: 0 })` - não inclui `revenue`
+- Linha 28: tenta usar `revenue`
+- **Solução:** Adicionar `revenue: 0` ao estado inicial
 
-## Correções Propostas
-
-### 1. Melhorar o PostCard com informações expansíveis
-
-**Arquivo:** `src/components/HomeFeed.tsx`
-
-Alterações no componente `PostCard`:
-
-- Adicionar estado para expandir/recolher descrição
-- Mudar `line-clamp-2` para descrição com botão "ver mais"
-- Ajustar espaçamentos internos (`p-4` → `p-5` no mobile, `p-6` no desktop)
-- Título com truncamento adequado e altura máxima
-- Remover informações desnecessárias em visualização compacta
-- Adicionar indicador visual quando texto está truncado
-
-**Visual proposto:**
-```text
-┌─────────────────────────────────┐
-│ CATEGORIA               [BADGE] │
-│                                 │
-│ Título do Post                  │
-│                                 │
-│ Descrição com até 3 linhas...   │
-│ [ver mais]                      │
-│                                 │
-│ VALOR MÉDIO           ★ 4.5    │
-│ R$ 3.000                        │
-│                                 │
-│ ─────────────────────────────── │
-│ ♡  ➤              [WA] [IG]    │
-└─────────────────────────────────┘
-```
-
-### 2. Corrigir espaçamentos e responsividade
-
-**Arquivo:** `src/components/HomeFeed.tsx`
-
-- Aumentar padding interno dos cards: `p-5 md:p-6`
-- Ajustar gap entre elementos: `gap-3` → `gap-4`
-- Melhorar espaçamento do grid: `gap-4 md:gap-6` → `gap-5 md:gap-8`
-- Adicionar `min-h` para garantir altura mínima consistente
-
-### 3. Corrigir botão "Início" na navegação
-
-**Arquivo:** `src/components/Layout.tsx`
-
-O problema é que o `window.scrollTo` pode não funcionar se o container de scroll não for a janela. Vou corrigir:
-
-- Usar `ref` para o container principal
-- Implementar scroll correto para o feed
-- Adicionar navegação programática com `useNavigate` antes do scroll
-
-**Arquivo:** `src/components/DesktopSidebar.tsx`
-
-- Adicionar mesma lógica de scroll para o link "Início" no desktop
-
-### 4. Ajustar filtros fixos que cortam conteúdo
-
-**Arquivo:** `src/components/HomeFeed.tsx`
-
-- A barra de filtros está com `sticky top-16 md:top-[73px]` mas pode estar sobrepondo conteúdo
-- Ajustar `padding-top` do grid para compensar a altura dos filtros
-- Verificar z-index para evitar sobreposição
+### 4. **Ajuste de Espaçamento** (HomeFeed.tsx)
+- Adicionar margem superior de ~5cm (aproximadamente `mt-12` ou `pt-12`) entre os filtros e o grid de cards
 
 ---
 
@@ -82,75 +26,47 @@ O problema é que o `window.scrollTo` pode não funcionar se o container de scro
 
 | Arquivo | Alteração |
 |---------|-----------|
-| `src/components/HomeFeed.tsx` | Refatorar PostCard com expansão, melhorar espaçamentos, ajustar grid |
-| `src/components/Layout.tsx` | Corrigir lógica de scroll para "Início" |
-| `src/components/DesktopSidebar.tsx` | Adicionar scroll-to-top no link "Início" |
-| `src/index.css` | Adicionar classes utilitárias para truncamento inteligente |
+| `src/components/HomeFeed.tsx` | Remover import duplicado (linhas 269-271) + adicionar espaçamento `mt-12` ao grid |
+| `supabase/functions/stripe-webhook/index.ts` | Corrigir tipagem do erro para `(err as Error)` |
+| `src/pages/AdminDashboard.tsx` | Adicionar `revenue: 0` ao estado inicial |
 
 ---
 
 ## Seção Técnica
 
-### PostCard com estado expansível
+### HomeFeed.tsx - Remover import duplicado e ajustar espaçamento
 
 ```typescript
-const PostCard = ({ post, ... }) => {
-  const [expanded, setExpanded] = useState(false);
-  
-  return (
-    <div className="bg-card rounded-2xl p-5 md:p-6 ...">
-      {/* Descrição com toggle */}
-      <p className={`text-sm text-muted-foreground ${expanded ? '' : 'line-clamp-3'}`}>
-        {post.description}
-      </p>
-      {post.description.length > 120 && (
-        <button onClick={() => setExpanded(!expanded)}>
-          {expanded ? 'ver menos' : 'ver mais'}
-        </button>
-      )}
-    </div>
-  );
-};
+// Remover linhas 269-271:
+// import PostCard from './PostCard';
+// // Removed internal PostCard definition
+
+// Alterar linha 235 - adicionar mt-12 para espaçamento
+<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5 p-3 md:p-5 mt-12">
 ```
 
-### Scroll para o topo corrigido
+### stripe-webhook/index.ts - Corrigir tipagem
 
 ```typescript
-// Layout.tsx - NavLink para "Início"
-onClick={(e) => {
-  if (path === '/') {
-    e.preventDefault();
-    navigate('/');
-    // Aguardar navegação e então fazer scroll
-    setTimeout(() => {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }, 100);
-  }
-}}
+// Linha 26: mudar de
+return new Response(err.message, { status: 400 })
+// Para:
+return new Response((err as Error).message, { status: 400 })
 ```
 
-### Espaçamentos atualizados
+### AdminDashboard.tsx - Corrigir estado inicial
 
 ```typescript
-// Grid de posts
-<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-8 p-4 md:p-8">
-
-// PostCard
-<div className="p-5 md:p-6">
-  <h3 className="text-base md:text-lg font-bold leading-snug line-clamp-2 mb-3">
-  <p className="text-sm text-muted-foreground leading-relaxed mb-4">
-</div>
+// Linha 8: mudar de
+const [stats, setStats] = useState({ users: 0, posts: 0 });
+// Para:
+const [stats, setStats] = useState({ users: 0, posts: 0, revenue: 0 });
 ```
 
 ---
 
 ## Resultado Esperado
 
-Após implementação:
-
-1. Títulos e descrições não serão mais cortados abruptamente
-2. Usuários poderão expandir descrições longas com "ver mais"
-3. Espaçamentos consistentes em mobile e desktop
-4. Botão "Início" voltará ao topo do feed corretamente
-5. Cards com visual mais limpo e organizado
-6. Melhor legibilidade em todas as resoluções
+1. Build sem erros
+2. Cards do feed com 5cm (~48px) de distância dos filtros
+3. Todas as informações visíveis sem cortes

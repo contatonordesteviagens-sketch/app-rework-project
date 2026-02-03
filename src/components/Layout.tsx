@@ -7,6 +7,7 @@ import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
 import TopProfessionals from './TopProfessionals';
 import Footer from './Footer';
+import AdminSeeder from './AdminSeeder';
 
 const Layout: React.FC = () => {
   const location = useLocation();
@@ -189,8 +190,12 @@ const Layout: React.FC = () => {
         <Footer />
       </div>
       <OnboardingTutorial />
+      <div className="fixed bottom-4 right-4 z-[9999] max-w-sm w-full shadow-2xl">
+        <AdminSeeder />
+      </div>
     </div>
   );
 };
 
 export default Layout;
+

@@ -42,33 +42,33 @@ const BuyCredits: React.FC = () => {
 
                 {/* Package Card */}
                 <div className="border border-border rounded-xl p-5 hover:border-accent transition-colors bg-card relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 bg-accent text-white text-xs font-bold px-3 py-1 rounded-bl-xl">
-                        MAIS POPULAR
+                    <div className="absolute top-0 right-0 bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-bl-xl">
+                        OFERTA ESPECIAL
                     </div>
 
                     <div className="flex justify-between items-start mb-4">
                         <div>
-                            <h3 className="font-bold text-lg">Pacote Turbo</h3>
-                            <p className="text-muted-foreground text-sm">30 Créditos + Bônus</p>
+                            <h3 className="font-bold text-lg">Pacote Acelerador 🚀</h3>
+                            <p className="text-muted-foreground text-sm">100 Créditos (Upgrade)</p>
                         </div>
                         <div className="text-right">
-                            <span className="block font-black text-xl text-accent">R$ 29,90</span>
+                            <span className="block font-black text-xl text-green-600">R$ 10,00</span>
                         </div>
                     </div>
 
                     <ul className="space-y-2 mb-6 text-sm text-muted-foreground">
-                        <li className="flex items-center gap-2"><Check size={16} className="text-green-500" /> Destaque seus posts por 7 dias</li>
-                        <li className="flex items-center gap-2"><Check size={16} className="text-green-500" /> Apareça no topo das buscas</li>
-                        <li className="flex items-center gap-2"><Check size={16} className="text-green-500" /> Badge "Verificado" temporário</li>
+                        <li className="flex items-center gap-2"><Check size={16} className="text-green-500" /> Destaque 10 posts diferentes</li>
+                        <li className="flex items-center gap-2"><Check size={16} className="text-green-500" /> Acesso imediato ao Painel Pro</li>
+                        <li className="flex items-center gap-2"><Check size={16} className="text-green-500" /> 100 Créditos na conta</li>
                     </ul>
 
                     <a
-                        href="https://buy.stripe.com/aFafZi2PE5MAgPh24s8so06"
+                        href="SEU_LINK_DO_STRIPE_AQUI"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="block w-full text-center bg-foreground text-background font-bold py-3 rounded-xl hover:opacity-90 transition-opacity"
+                        className="block w-full text-center bg-green-600 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-opacity"
                     >
-                        Comprar Agora
+                        Pagar R$ 10,00
                     </a>
                     <p className="text-xs text-center text-muted-foreground mt-3 flex items-center justify-center gap-1">
                         🔒 Pagamento processado via Stripe

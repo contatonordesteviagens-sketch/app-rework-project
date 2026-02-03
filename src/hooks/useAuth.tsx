@@ -2,7 +2,8 @@ import { useState, useEffect, createContext, useContext, ReactNode } from 'react
 import { supabase } from '@/integrations/supabase/client';
 import type { User, Session } from '@supabase/supabase-js';
 
-interface Profile {
+// category_emojis é um mapa JSON, ex: { "VIDEO_EDITOR": "🎬", "TRAFFIC_MANAGER": "📊" }
+export interface Profile {
   id: string;
   user_id: string;
   name: string;
@@ -17,7 +18,7 @@ interface Profile {
   completed_projects: number;
   instagram_handle: string;
   whatsapp: string;
-  profile_emoji: string;
+  category_emojis: Record<string, string>;
   level: number;
   xp: number;
   profile_views: number;
@@ -46,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchProfile = async (userId: string) => {
+  const fetchProfile = async (userId: string): Promise<Profile | null> => {
     const { data, error } = await supabase
       .from('profiles')
       .select('*')
@@ -58,7 +59,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
 
-    return data as Profile;
+    // Normaliza category_emojis para sempre ser um objeto
+    const categoryEmojis = typeof data.category_emojis === 'object' && data.category_emojis !== null
+      ? (data.category_emojis as Record<string, string>)
+      : {};
+
+    return {
+      ...data,
+      category_emojis: categoryEmojis
+    } as Profile;
   };
 
   const refreshProfile = async () => {
@@ -142,7 +151,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const { error } = await supabase
       .from('profiles')
-      .update(updates)
+      .update(updates as any)
       .eq('user_id', user.id);
 
     if (!error) {

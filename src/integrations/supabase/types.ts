@@ -198,6 +198,7 @@ export type Database = {
         Row: {
           avatar: string | null
           bio: string | null
+          category_emojis: Json | null
           completed_projects: number | null
           created_at: string | null
           credits: number
@@ -220,6 +221,7 @@ export type Database = {
         Insert: {
           avatar?: string | null
           bio?: string | null
+          category_emojis?: Json | null
           completed_projects?: number | null
           created_at?: string | null
           credits?: number
@@ -242,6 +244,7 @@ export type Database = {
         Update: {
           avatar?: string | null
           bio?: string | null
+          category_emojis?: Json | null
           completed_projects?: number | null
           created_at?: string | null
           credits?: number

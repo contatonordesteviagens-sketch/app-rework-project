@@ -190,9 +190,6 @@ const Layout: React.FC = () => {
         <Footer />
       </div>
       <OnboardingTutorial />
-      <div className="fixed bottom-4 right-4 z-[9999] max-w-sm w-full shadow-2xl">
-        <AdminSeeder />
-      </div>
     </div>
   );
 };

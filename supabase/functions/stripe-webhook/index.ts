@@ -23,7 +23,7 @@ serve(async (req) => {
             cryptoProvider
         )
     } catch (err) {
-        return new Response(err.message, { status: 400 })
+        return new Response((err as Error).message, { status: 400 })
     }
 
     const supabase = createClient(

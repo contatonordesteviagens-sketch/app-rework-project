@@ -5,7 +5,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const AdminDashboard: React.FC = () => {
     const { toast } = useToast();
-    const [stats, setStats] = useState({ users: 0, posts: 0 });
+    const [stats, setStats] = useState({ users: 0, posts: 0, revenue: 0 });
     const [recentUsers, setRecentUsers] = useState<any[]>([]);
     const [recentPosts, setRecentPosts] = useState<any[]>([]);
     const [activeTab, setActiveTab] = useState<'users' | 'posts'>('users');

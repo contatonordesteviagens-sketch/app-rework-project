@@ -2,95 +2,104 @@
 @tailwind components;
 @tailwind utilities;
 
-/* B2BICO Design System - Mobile-first Marketplace Instagram Style */
+/* B2BICO Professional Design System */
 
 @layer base {
   :root {
-    /* Core brand gradient colors */
-    --brand-purple: 271 81% 56%;
-    --brand-pink: 330 81% 60%;
-    --brand-orange: 25 95% 53%;
-    --brand-yellow: 43 96% 56%;
+    /* Professional Color Palette - Light Mode */
+    /* Primary: Dark Navy Blue (#142130) */
+    /* Accent: Peach Orange (#FCA371) */
     
     /* Backgrounds */
-    --background: 0 0% 98%;
-    --foreground: 240 10% 4%;
+    --background: 0 0% 100%; /* White #FFFFFF */
+    --foreground: 216 44% 13%; /* Dark Navy #142130 */
 
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 4%;
+    --card: 0 0% 100%; /* White */
+    --card-foreground: 216 44% 13%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 4%;
+    --popover-foreground: 216 44% 13%;
 
-    /* Primary - Dark slate for buttons/actions */
-    --primary: 240 6% 10%;
-    --primary-foreground: 0 0% 98%;
+    /* Primary - Dark Navy */
+    --primary: 216 44% 13%; /* #142130 */
+    --primary-foreground: 0 0% 100%; /* White */
 
-    /* Secondary - Light gray surfaces */
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
+    /* Secondary - Light Gray */
+    --secondary: 0 0% 96%; /* #F5F5F5 (close to #E5E5E5) */
+    --secondary-foreground: 216 44% 13%;
 
     /* Muted */
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
+    --muted: 0 0% 90%; /* #E5E5E5 */
+    --muted-foreground: 0 0% 40%; /* Medium gray */
 
-    /* Accent - Purple brand accent */
-    --accent: 271 81% 56%;
-    --accent-foreground: 0 0% 100%;
+    /* Accent - Peach Orange */
+    --accent: 21 96% 72%; /* #FCA371 */
+    --accent-foreground: 0 0% 0%; /* Black */
 
-    /* Success - Green for opportunities/vagas */
+    /* Success - Green */
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
     --success-light: 142 76% 94%;
 
-    /* Warning - Yellow for ratings */
+    /* Warning */
     --warning: 43 96% 56%;
     --warning-foreground: 43 96% 20%;
     --warning-light: 48 96% 89%;
 
     /* Destructive */
     --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive-foreground: 0 0% 100%;
 
     /* Borders & inputs */
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 271 81% 56%;
+    --border: 0 0% 90%; /* #E5E5E5 */
+    --input: 0 0% 90%;
+    --ring: 21 96% 72%; /* accent color */
 
     --radius: 1rem;
 
-    /* Sidebar defaults */
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 271 81% 56%;
+    /* Sidebar */
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 216 44% 13%;
+    --sidebar-primary: 216 44% 13%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 96%;
+    --sidebar-accent-foreground: 216 44% 13%;
+    --sidebar-border: 0 0% 90%;
+    --sidebar-ring: 21 96% 72%;
+
+    /* Brand - Peach tones */
+    --brand-purple: 21 96% 72%; /* Peach */
+    --brand-pink: 21 96% 72%; /* Peach */
+    --brand-orange: 21 96% 72%; /* Peach */
+    --brand-yellow: 21 96% 72%; /* Peach */
   }
 
   .dark {
-    --background: 240 10% 4%;
-    --foreground: 0 0% 98%;
+    /* Professional Color Palette - Dark Mode */
+    /* Background: Pure Black (#000000) */
+    /* Primary: Dark Navy (#142130) */
+    /* Accent: Peach (#FCA371) */
+    
+    --background: 0 0% 0%; /* Pure Black #000000 */
+    --foreground: 0 0% 100%; /* White */
 
-    --card: 240 10% 6%;
-    --card-foreground: 0 0% 98%;
+    --card: 216 44% 10%; /* Slightly lighter than dark navy #1a2431 */
+    --card-foreground: 0 0% 100%;
 
-    --popover: 240 10% 6%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 216 44% 10%;
+    --popover-foreground: 0 0% 100%;
 
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 6% 10%;
+    --primary: 216 44% 13%; /* Dark Navy #142130 */
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 240 4% 16%;
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 216 40% 15%; /* Slightly lighter navy */
+    --secondary-foreground: 0 0% 100%;
 
-    --muted: 240 4% 16%;
-    --muted-foreground: 240 5% 65%;
+    --muted: 216 40% 15%;
+    --muted-foreground: 0 0% 65%; /* Light gray */
 
-    --accent: 271 81% 56%;
-    --accent-foreground: 0 0% 100%;
+    --accent: 21 96% 72%; /* Peach #FCA371 */
+    --accent-foreground: 0 0% 0%;
 
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
@@ -101,20 +110,26 @@
     --warning-light: 43 50% 15%;
 
     --destructive: 0 62% 30%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 240 4% 16%;
-    --input: 240 4% 16%;
-    --ring: 271 81% 56%;
+    --border: 216 40% 15%;
+    --input: 216 40% 15%;
+    --ring: 21 96% 72%;
 
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 271 81% 56%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 271 81% 56%;
+    --sidebar-background: 216 44% 10%;
+    --sidebar-foreground: 0 0% 100%;
+    --sidebar-primary: 21 96% 72%; /* Peach accent */
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 216 40% 15%;
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 216 40% 15%;
+    --sidebar-ring: 21 96% 72%;
+
+    /* Brand - Peach tones */
+    --brand-purple: 21 96% 72%;
+    --brand-pink: 21 96% 72%;
+    --brand-orange: 21 96% 72%;
+    --brand-yellow: 21 96% 72%;
   }
 }
 
@@ -130,26 +145,13 @@
 }
 
 @layer components {
-  /* Instagram-style gradient for avatars and brand elements */
-  .instagram-gradient {
-    background: radial-gradient(
-      circle at 30% 107%,
-      hsl(var(--brand-yellow)) 0%,
-      hsl(var(--brand-yellow)) 5%,
-      hsl(var(--brand-orange)) 45%,
-      hsl(var(--brand-pink)) 60%,
-      hsl(var(--brand-purple)) 90%
-    );
-  }
-
-  /* Brand text gradient */
+  /* Brand gradients - subtle peach tones */
   .brand-gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(
       to right,
-      hsl(var(--brand-purple)),
-      hsl(var(--brand-pink)),
-      hsl(var(--brand-orange))
+      hsl(var(--accent)),
+      hsl(var(--primary))
     );
   }
 
@@ -157,15 +159,9 @@
   .brand-gradient-bg {
     background: linear-gradient(
       135deg,
-      hsl(var(--brand-purple)),
-      hsl(var(--brand-pink))
+      hsl(var(--accent)),
+      #fd8c68
     );
-  }
-
-  /* Service card highlight ring */
-  .highlight-ring {
-    @apply ring-4;
-    --tw-ring-color: hsl(var(--accent) / 0.15);
   }
 
   /* Hide scrollbar utility */
@@ -183,7 +179,7 @@
   }
 
   .post-card-highlighted {
-    @apply border-accent highlight-ring;
+    @apply border-accent;
   }
 
   /* Category pill styles */
@@ -256,21 +252,6 @@
     }
   }
 
-  .slide-in-from-top {
-    animation: slide-in-from-top 0.3s ease-out;
-  }
-
-  @keyframes slide-in-from-top {
-    from {
-      opacity: 0;
-      transform: translateX(-50%) translateY(-20px);
-    }
-    to {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-  }
-
   .slide-in-from-right {
     animation: slide-in-from-right 0.3s ease-out;
   }
@@ -284,20 +265,5 @@
       opacity: 1;
       transform: translateX(0);
     }
-  }
-
-  /* Pull to refresh indicator */
-  .pull-indicator {
-    @apply flex items-center justify-center;
-    transition: transform 0.2s ease-out;
-  }
-  
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  
-  .spin {
-    animation: spin 1s linear infinite;
   }
 }

@@ -35,7 +35,7 @@ const DesktopSidebar: React.FC = () => {
       {/* Logo */}
       <div className="p-6 border-b border-border/50">
         <Link to="/" className="text-4xl font-black tracking-tighter italic brand-gradient-text drop-shadow-sm block mb-1">
-          b2bico TESTE 🚧
+          b2bico 🚀
         </Link>
         <p className="text-xs text-muted-foreground font-bold tracking-wide uppercase">
           Marketplace Digital

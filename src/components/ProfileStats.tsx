@@ -1,5 +1,6 @@
 import React from 'react';
 import { TrendingUp, Eye, MousePointerClick, Award, Target, Zap } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 
 interface StatCardProps {
@@ -106,13 +107,13 @@ const ProfileStats: React.FC = () => {
                             <p className="text-xs text-muted-foreground mb-3">
                                 Impulsione seus posts para aparecer para +1000 pessoas
                             </p>
-                            <a
-                                href="/buy-credits"
+                            <Link
+                                to="/buy-credits"
                                 className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-500 to-orange-500 text-white text-xs font-bold rounded-full hover:opacity-90 transition-opacity"
                             >
                                 <Zap size={14} />
                                 Comprar Créditos
-                            </a>
+                            </Link>
                         </div>
                     </div>
                 </div>

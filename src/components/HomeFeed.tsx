@@ -131,21 +131,24 @@ const HomeFeed: React.FC = () => {
   }, [filters, posts]);
 
   /* Infinite Scroll Logic */
-  const [sentinelRef, inView] = React.useState<HTMLDivElement | null>(null);
+  const sentinelRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting && !isLoading && hasMore) { // hasMore check requires updating the usePosts destructuring below
+        if (entries[0].isIntersecting && !isLoading && hasMore) {
           fetchPosts(); // triggers next page
         }
       },
-      { threshold: 1.0 }
+      { threshold: 0.1 }
     );
 
-    if (sentinelRef) observer.observe(sentinelRef);
+    if (sentinelRef.current) {
+      observer.observe(sentinelRef.current);
+    }
+
     return () => observer.disconnect();
-  }, [sentinelRef, isLoading, fetchPosts]); // Add hasMore to deps if exposed
+  }, [isLoading, hasMore, fetchPosts]);
 
   /* Update Destructuring */
   // ... updated in top of component ...
@@ -358,7 +361,7 @@ const HomeFeed: React.FC = () => {
         )}
 
         {/* Sentinel Element for Intersection Observer */}
-        <div ref={sentinelRef as any} className="h-10 w-full" />
+        <div ref={sentinelRef} className="h-10 w-full" />
       </div>
 
       {/* Empty State */}

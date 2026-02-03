@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Heart, Send, Star, Zap } from 'lucide-react';
 import { DbPost, getCategoryLabel } from '@/hooks/usePosts';
 import ContactButtons from './ContactButtons';
+import { getCategoryColor } from '@/lib/categoryColors';
 
 interface PostCardProps {
     post: DbPost;
@@ -14,6 +15,7 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
     const [expanded, setExpanded] = useState(false);
     const descriptionLength = post.description?.length || 0;
     const shouldTruncate = descriptionLength > 100;
+    const categoryColor = getCategoryColor(post.category);
 
     // OLX-inspired Green
     const brandGreen = "text-[#00A859]";
@@ -33,10 +35,10 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
                 {/* Header: Category + Tag */}
                 <div className="flex items-start justify-between gap-3 mb-3">
                     <div className="flex flex-col">
-                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-wider mb-1">
-                            {getCategoryLabel(post.category)}
+                        <span className={`text-[10px] font-black uppercase tracking-wider mb-1 px-2 py-1 rounded ${categoryColor.bg} ${categoryColor.text} inline-flex items-center gap-1 w-fit`}>
+                            {categoryColor.icon} {getCategoryLabel(post.category)}
                         </span>
-                        <h3 className="text-base md:text-lg font-black text-foreground leading-tight line-clamp-2">
+                        <h3 className="text-base md:text-lg font-black text-foreground leading-tight line-clamp-2 mt-2">
                             {post.type === 'SERVICE'
                                 ? `Especialista em ${getCategoryLabel(post.category)}`
                                 : post.title}

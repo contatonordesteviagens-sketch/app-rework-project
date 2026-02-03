@@ -63,10 +63,18 @@ const BuyCredits: React.FC = () => {
                     </ul>
 
                     <a
-                        href="SEU_LINK_DO_STRIPE_AQUI"
+                        href={profile?.user_id
+                            ? `https://buy.stripe.com/aFafZi2PE5MAgPh24s8so06?client_reference_id=${profile.user_id}`
+                            : "#"}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="block w-full text-center bg-green-600 text-white font-bold py-3 rounded-xl hover:opacity-90 transition-opacity"
+                        onClick={(e) => {
+                            if (!profile?.user_id) {
+                                e.preventDefault();
+                                alert('❌ Erro: Usuário não identificado. Tente fazer logout e login novamente.');
+                            }
+                        }}
                     >
                         Pagar R$ 10,00
                     </a>

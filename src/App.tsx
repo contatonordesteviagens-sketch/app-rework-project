@@ -13,8 +13,9 @@ import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
 import BuyCredits from "./pages/BuyCredits";
-import Challenges from "./pages/Challenges";
+import ChallengesPage from "./pages/Challenges";
 import Payment from "./pages/Payment";
+import TopProfessionalsPage from "./pages/TopProfessionalsPage";
 import AdminSeeder from "@/components/AdminSeeder";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminGuard from "@/components/AdminGuard";
@@ -62,6 +63,10 @@ function AppRoutes() {
           element={user ? <ChallengesPage /> : <Navigate to="/auth" replace />}
         />
         <Route
+          path="ranking"
+          element={user ? <TopProfessionalsPage /> : <Navigate to="/auth" replace />}
+        />
+        <Route
           path="seeder"
           element={user ? <AdminSeeder /> : <Navigate to="/auth" replace />}
         />
@@ -75,7 +80,7 @@ function AppRoutes() {
         <Route path="terms" element={<Terms />} />
         <Route path="privacy" element={<PrivacyPolicy />} />
         <Route path="/buy-credits" element={<BuyCredits />} />
-        <Route path="/challenges" element={<Challenges />} />
+        <Route path="/challenges" element={<ChallengesPage />} />
         <Route path="/payment" element={<Payment />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />

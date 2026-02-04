@@ -1,6 +1,11 @@
+<<<<<<< HEAD
 ```
+=======
+import React from 'react';
+>>>>>>> 9966897b954f69bed348747eeec486daef8fc2a2
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, PlusSquare, User, LogOut, Trophy, CreditCard, Settings } from 'lucide-react';
+import { Home, PlusSquare, User, LogOut, Trophy, CreditCard, Settings, Star } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 import { useAuth } from '@/hooks/useAuth';
 
 const DesktopSidebar: React.FC = () => {
@@ -53,11 +58,7 @@ const DesktopSidebar: React.FC = () => {
               <Link
                 to={path}
                 onClick={(e) => handleNavClick(path, e)}
-                className={`flex items - center gap - 3 px - 4 py - 3 rounded - xl transition - all ${
-  isActive(path)
-    ? 'bg-accent text-accent-foreground font-bold shadow-sm'
-    : 'text-foreground hover:bg-secondary'
-} `}
+                className={`flex items - center gap - 3 px - 4 py - 3 rounded - xl transition - all ${ isActive(path) ? 'bg-accent text-accent-foreground font-bold shadow-sm' : 'text-foreground hover:bg-secondary' } `}
               >
                 <Icon size={22} strokeWidth={isActive(path) ? 2.5 : 2} />
                 <span className="text-sm font-semibold">{label}</span>

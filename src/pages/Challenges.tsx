@@ -1,13 +1,20 @@
+```javascript
 import React, { useEffect, useState } from 'react';
 import { Trophy, Star, Target, CheckCircle, Zap, LayoutDashboard, Share2, User } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from 'react-router-dom';
+import { useGamification } from '@/hooks/useGamification';
+import { useNavigate } from 'react-router-dom'; // Added useNavigate import
 
-const Challenges: React.FC = () => {
-    const { profile, isLoading } = useAuth();
-    const navigate = useNavigate();
-    const [xpProgress, setXpProgress] = useState(0);
+const Challenges = () => {
+    const { stats, isLoading: isGamificationLoading } = useGamification();
+    const { profile, isLoading: isAuthLoading } = useAuth();
+    const navigate = useNavigate(); // Added navigate hook
+
+    // Temporary calculate XP progress based on stats (mock logic for now until DB has XP)
+    const currentXp = stats?.xp || 0;
+    const nextLevelXp = (stats?.level || 1) * 1000;
+    const xpProgress = (currentXp % 1000) / 10; // 0-100% for current level progress
 
     // Mock daily challenges - these would ideally come from a DB table
     const challenges = [
@@ -69,13 +76,11 @@ const Challenges: React.FC = () => {
                     </div>
                     <Trophy size={48} className="opacity-80 md:hidden" />
                     <div className="hidden md:block bg-white/20 p-4 rounded-2xl backdrop-blur-sm">
-                        <div className="flex items-center gap-3">
-                            <Star className="text-yellow-400 fill-yellow-400" />
-                            <div className="text-right">
-                                <p className="text-xs uppercase font-bold tracking-wider opacity-80">Nível Atual</p>
-                                <p className="text-2xl font-black">{profile?.level || 1}</p>
-                            </div>
+                        <div className="flex items-center gap-2">
+                            <span className="text-4xl font-black text-white">{stats.streak_count}</span>
+                            <span className="text-xl font-bold text-white/90">dias</span>
                         </div>
+                        <p className="text-white/80 font-medium">Sequência ativa</p>
                     </div>
                 </div>
 
@@ -88,7 +93,7 @@ const Challenges: React.FC = () => {
                     <div className="h-3 bg-black/30 rounded-full overflow-hidden">
                         <div
                             className="h-full bg-gradient-to-r from-yellow-400 to-orange-500 transition-all duration-1000 ease-out"
-                            style={{ width: `${xpProgress}%` }}
+                            style={{ width: `${ xpProgress }% ` }}
                         />
                     </div>
                 </div>
@@ -124,7 +129,7 @@ const Challenges: React.FC = () => {
                     {challenges.map((challenge) => (
                         <div
                             key={challenge.id}
-                            className={`bg-card border-none shadow-lg rounded-2xl p-5 relative overflow-hidden transition-all hover:scale-[1.02] ${challenge.completed ? 'opacity-75' : ''}`}
+                            className={`bg - card border - none shadow - lg rounded - 2xl p - 5 relative overflow - hidden transition - all hover: scale - [1.02] ${ challenge.completed ? 'opacity-75' : '' } `}
                         >
                             {/* Progress Bar Background */}
                             <div
@@ -132,7 +137,7 @@ const Challenges: React.FC = () => {
                             >
                                 <div
                                     className="h-full bg-primary transition-all rounded-r-full"
-                                    style={{ width: `${(challenge.progress / challenge.total) * 100}%` }}
+                                    style={{ width: `${ (challenge.progress / challenge.total) * 100 }% ` }}
                                 />
                             </div>
 

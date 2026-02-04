@@ -12,8 +12,9 @@ import ProfileView from "@/components/ProfileView";
 import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
-import BuyCredits from "@/pages/BuyCredits";
-import ChallengesPage from "@/pages/ChallengesPage";
+import BuyCredits from "./pages/BuyCredits";
+import Challenges from "./pages/Challenges";
+import Payment from "./pages/Payment";
 import AdminSeeder from "@/components/AdminSeeder";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminGuard from "@/components/AdminGuard";
@@ -73,6 +74,9 @@ function AppRoutes() {
         {/* Legal pages - public access */}
         <Route path="terms" element={<Terms />} />
         <Route path="privacy" element={<PrivacyPolicy />} />
+        <Route path="/buy-credits" element={<BuyCredits />} />
+        <Route path="/challenges" element={<Challenges />} />
+        <Route path="/payment" element={<Payment />} />
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>

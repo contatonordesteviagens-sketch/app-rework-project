@@ -1,7 +1,6 @@
 ```
-import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, PlusSquare, User, LogOut } from 'lucide-react';
+import { Home, PlusSquare, User, LogOut, Trophy, CreditCard, Settings } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 const DesktopSidebar: React.FC = () => {

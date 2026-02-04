@@ -1,9 +1,8 @@
-```javascript
 import React from 'react';
 import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { 
   Home, PlusSquare, User, Menu, X, LogOut, Settings, 
-  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy 
+  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon 
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -12,7 +11,6 @@ import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
 import TopProfessionals from './TopProfessionals';
 import Footer from './Footer';
-import AdminSeeder from './AdminSeeder';
 
 const Layout: React.FC = () => {
   const location = useLocation();
@@ -112,7 +110,7 @@ const Layout: React.FC = () => {
 
         {/* Main Content */}
         <main className="flex-1 pb-20 md:pb-6 w-full mx-auto px-0 md:px-6">
-          <div className={`flex gap - 6 max - w - 7xl mx - auto ${ location.pathname === '/' ? 'md:grid md:grid-cols-[1fr_320px]' : '' } `}>
+          <div className={`flex gap-6 max-w-7xl mx-auto ${location.pathname === '/' ? 'md:grid md:grid-cols-[1fr_320px]' : ''}`}>
             {/* Primary content */}
             <div className="flex-1 min-w-0">
               <Outlet />
@@ -139,9 +137,7 @@ const Layout: React.FC = () => {
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }
               }}
-              className={`flex flex - col items - center justify - center h - full transition - all ${
-  isActive('/') ? 'text-foreground' : 'text-muted-foreground'
-} `}
+              className={`flex flex-col items-center justify-center h-full transition-all ${isActive('/') ? 'text-foreground' : 'text-muted-foreground'}`}
             >
               <Home size={24} strokeWidth={isActive('/') ? 2.5 : 2} fill={isActive('/') ? 'currentColor' : 'none'} />
             </NavLink>
@@ -149,13 +145,9 @@ const Layout: React.FC = () => {
             {/* Create */}
             <NavLink
               to="/create"
-              className={`flex flex - col items - center justify - center h - full transition - all`}
+              className="flex flex-col items-center justify-center h-full transition-all"
             >
-              <div className={`p - 2.5 rounded - xl transition - all ${
-  isActive('/create')
-    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white scale-105 shadow-lg'
-    : 'bg-transparent text-muted-foreground'
-} `}>
+              <div className={`p-2.5 rounded-xl transition-all ${isActive('/create') ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white scale-105 shadow-lg' : 'bg-transparent text-muted-foreground'}`}>
                 <PlusSquare size={22} strokeWidth={2.5} />
               </div>
             </NavLink>
@@ -163,11 +155,9 @@ const Layout: React.FC = () => {
             {/* Challenges */}
             <NavLink
               to="/challenges"
-              className={`flex flex - col items - center justify - center h - full transition - all ${
-  isActive('/challenges') ? 'text-foreground' : 'text-muted-foreground'
-} `}
+              className={`flex flex-col items-center justify-center h-full transition-all ${isActive('/challenges') ? 'text-foreground' : 'text-muted-foreground'}`}
             >
-              <div className={`transition - all ${ isActive('/challenges') ? 'scale-110' : '' } `}>
+              <div className={`transition-all ${isActive('/challenges') ? 'scale-110' : ''}`}>
                 {isActive('/challenges') ? (
                   <div className="w-8 h-8 rounded-full bg-gradient-to-r from-yellow-500 to-orange-500 flex items-center justify-center">
                     <span className="text-lg">🏆</span>
@@ -181,13 +171,9 @@ const Layout: React.FC = () => {
             {/* Profile */}
             <NavLink
               to="/profile"
-              className={`flex flex - col items - center justify - center h - full transition - all`}
+              className="flex flex-col items-center justify-center h-full transition-all"
             >
-              <div className={`w - 8 h - 8 rounded - full flex items - center justify - center text - xl transition - all ${
-  isActive('/profile')
-    ? 'border-2 border-foreground scale-105'
-    : 'border-2 border-transparent'
-} `}>
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xl transition-all ${isActive('/profile') ? 'border-2 border-foreground scale-105' : 'border-2 border-transparent'}`}>
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
                   🧑‍💼
                 </div>
@@ -205,4 +191,3 @@ const Layout: React.FC = () => {
 };
 
 export default Layout;
-

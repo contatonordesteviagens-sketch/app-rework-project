@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowLeft, User, Bell, Shield, LogOut } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import AffiliateDashboard from '@/components/AffiliateDashboard';
 
 const Settings = () => {
     const navigate = useNavigate();
@@ -15,6 +16,8 @@ const Settings = () => {
                 </button>
                 <h1 className="text-2xl font-black">Configurações ⚙️</h1>
             </div>
+
+            <AffiliateDashboard />
 
             <div className="space-y-4">
                 {/* Account Section */}

@@ -96,15 +96,15 @@ export function usePosts() {
 
     // Fetch profiles for the posts
     const userIds = [...new Set(postsData?.map(p => p.user_id) || [])];
-    
+
     let profilesMap = new Map();
     if (userIds.length > 0) {
       const { data: profilesData } = await supabase
-        .from('profiles')
-        .select('user_id, name, username, avatar, whatsapp, instagram_handle')
+        .from('public_profiles' as any)
+        .select('user_id, name, username, avatar')
         .in('user_id', userIds);
 
-      profilesMap = new Map(profilesData?.map(p => [p.user_id, p]) || []);
+      profilesMap = new Map(profilesData?.map((p: any) => [p.user_id, p]) || []);
     }
 
     const enrichedPosts: DbPost[] = (postsData || []).map(post => {

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Settings, Grid, Tag, Bookmark, Share2 } from 'lucide-react';
+import { Settings, Grid, Tag, Bookmark, Share2, Gift } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { usePosts, getCategoryLabel } from '@/hooks/usePosts';
 import { useFavorites } from '@/hooks/useFavorites';
 import EmojiPicker from './EmojiPicker';
 import ProfileStats from './ProfileStats';
+import AffiliateDashboard from './AffiliateDashboard';
 import { getCategoryColor } from '@/lib/categoryColors';
 
 const ProfileView: React.FC = () => {
@@ -14,7 +15,7 @@ const ProfileView: React.FC = () => {
   const { favorites } = useFavorites();
   const navigate = useNavigate();
 
-  const [activeTab, setActiveTab] = useState<'posts' | 'tagged' | 'saved'>('posts');
+  const [activeTab, setActiveTab] = useState<'posts' | 'tagged' | 'saved' | 'referrals'>('posts');
   const [isEditing, setIsEditing] = useState(false);
   const [editData, setEditData] = useState({
     name: profile?.name || '',
@@ -22,7 +23,7 @@ const ProfileView: React.FC = () => {
     location: profile?.location || '',
     instagram_handle: profile?.instagram_handle || '',
     whatsapp: profile?.whatsapp || '',
-    
+
     type: profile?.type || 'PROFESSIONAL' as 'PROFESSIONAL' | 'CLIENT'
   });
 
@@ -240,93 +241,104 @@ const ProfileView: React.FC = () => {
         <ProfileStats />
       </div>
 
-      {/* Tabs - Posts / Tagged / Saved */}
-      <div className="flex border-t border-border">
+      {/* Tabs - Posts / Tagged / Saved / Referrals */}
+      <div className="flex border-t border-border overflow-x-auto no-scrollbar">
         <button
           onClick={() => setActiveTab('posts')}
-          className={`flex-1 py-3 flex items-center justify-center gap-2 ${activeTab === 'posts' ? 'border-b-2 border-foreground' : ''}`}
+          className={`flex-1 min-w-[80px] py-3 flex items-center justify-center gap-2 ${activeTab === 'posts' ? 'border-b-2 border-foreground' : ''}`}
         >
           <Grid size={20} className={activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'} />
-          <span className={`text-sm font-medium ${activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'}`}>Publicações</span>
+          <span className={`text-sm font-medium ${activeTab === 'posts' ? 'text-foreground' : 'text-muted-foreground'}`}>Posts</span>
         </button>
         <button
-          onClick={() => setActiveTab('tagged')}
-          className={`flex-1 py-3 flex items-center justify-center gap-2 ${activeTab === 'tagged' ? 'border-b-2 border-foreground' : ''}`}
+          onClick={() => setActiveTab('referrals')}
+          className={`flex-1 min-w-[80px] py-3 flex items-center justify-center gap-2 ${activeTab === 'referrals' ? 'border-b-2 border-purple-600' : ''}`}
         >
-          <Tag size={20} className={activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'} />
-          <span className={`text-sm font-medium ${activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'}`}>Marcados</span>
+          <Gift size={20} className={activeTab === 'referrals' ? 'text-purple-600' : 'text-muted-foreground'} />
+          <span className={`text-sm font-medium ${activeTab === 'referrals' ? 'text-purple-600' : 'text-muted-foreground'}`}>Indique</span>
         </button>
         <button
           onClick={() => setActiveTab('saved')}
-          className={`flex-1 py-3 flex items-center justify-center gap-2 ${activeTab === 'saved' ? 'border-b-2 border-foreground' : ''}`}
+          className={`flex-1 min-w-[80px] py-3 flex items-center justify-center gap-2 ${activeTab === 'saved' ? 'border-b-2 border-foreground' : ''}`}
         >
           <Bookmark size={20} className={activeTab === 'saved' ? 'text-foreground' : 'text-muted-foreground'} />
-          <span className={`text-sm font-medium ${activeTab === 'saved' ? 'text-foreground' : 'text-muted-foreground'}`}>Salvos</span>
+          <span className={`hidden md:inline text-sm font-medium ${activeTab === 'saved' ? 'text-foreground' : 'text-muted-foreground'}`}>Salvos</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('tagged')}
+          className={`flex-1 min-w-[80px] py-3 flex items-center justify-center gap-2 ${activeTab === 'tagged' ? 'border-b-2 border-foreground' : ''}`}
+        >
+          <Tag size={20} className={activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'} />
+          <span className={`hidden md:inline text-sm font-medium ${activeTab === 'tagged' ? 'text-foreground' : 'text-muted-foreground'}`}>Marcados</span>
         </button>
       </div>
 
-      {/* Posts grid - responsive columns with EDITABLE posts */}
-      <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1 bg-border">
-        {(activeTab === 'posts' ? userPosts : activeTab === 'saved' ? savedPosts : []).map((post) => {
-          const categoryColor = getCategoryColor(post.category);
-          return (
-            <div key={post.id} className="aspect-square bg-card relative group overflow-hidden">
-              {/* Color Background */}
-              <div className={`w-full h-full ${categoryColor.bg} border ${categoryColor.border} flex flex-col items-center justify-center p-3 transition-all`}>
-                <span className="text-2xl mb-2">{categoryColor.icon}</span>
-                <span className={`text-3xs uppercase font-black mb-1 ${post.type === 'SERVICE' ? categoryColor.text : 'text-blue-600'}`}>
-                  {post.type === 'SERVICE' ? 'Serviço' : 'Vaga'}
-                </span>
-                <span className={`text-2xs font-bold text-center line-clamp-2 ${categoryColor.text}`}>
-                  {getCategoryLabel(post.category)}
-                </span>
-              </div>
-
-              {/* Edit Overlay on Hover */}
-              <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                <button
-                  onClick={() => {
-                    // TODO: Implementar edição (por enquanto redireciona para create com ID)
-                    navigate(`/create?edit=${post.id}`);
-                  }}
-                  className="px-3 py-1.5 bg-white text-black rounded-lg text-xs font-bold hover:bg-gray-200 transition-colors"
-                >
-                  ✏️ Editar
-                </button>
-                <button
-                  onClick={async () => {
-                    if (confirm('Deseja deletar esta publicação?')) {
-                      // TODO: Implementar delete
-                      await deletePost(post.id);
-                      await fetchPosts();
-                    }
-                  }}
-                  className="px-3 py-1.5 bg-red-500 text-white rounded-lg text-xs font-bold hover:bg-red-600 transition-colors"
-                >
-                  🗑️
-                </button>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* Empty states */}
-        {activeTab === 'posts' && userPosts.length === 0 && (
-          <div className="col-span-full py-10 text-center text-muted-foreground">
-            <Grid size={40} className="mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma publicação ainda</p>
+      {/* Content Area */}
+      <div className="bg-border min-h-[300px]">
+        {activeTab === 'referrals' ? (
+          <div className="p-4 bg-background">
+            <AffiliateDashboard />
           </div>
-        )}
-        {activeTab === 'saved' && savedPosts.length === 0 && (
-          <div className="col-span-full py-10 text-center text-muted-foreground">
-            <Bookmark size={40} className="mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhum post salvo</p>
-          </div>
-        )}
-        {activeTab === 'tagged' && (
-          <div className="col-span-full py-10 text-center text-muted-foreground">
-            <Tag size={40} className="mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma marcação</p>
+        ) : (
+          <div className="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-1">
+            {(activeTab === 'posts' ? userPosts : activeTab === 'saved' ? savedPosts : []).map((post) => {
+              const categoryColor = getCategoryColor(post.category);
+              return (
+                <div key={post.id} className="aspect-square bg-card relative group overflow-hidden">
+                  {/* Color Background */}
+                  <div className={`w-full h-full ${categoryColor.bg} border ${categoryColor.border} flex flex-col items-center justify-center p-3 transition-all`}>
+                    <span className="text-2xl mb-2">{categoryColor.icon}</span>
+                    <span className={`text-3xs uppercase font-black mb-1 ${post.type === 'SERVICE' ? categoryColor.text : 'text-blue-600'}`}>
+                      {post.type === 'SERVICE' ? 'Serviço' : 'Vaga'}
+                    </span>
+                    <span className={`text-2xs font-bold text-center line-clamp-2 ${categoryColor.text}`}>
+                      {getCategoryLabel(post.category)}
+                    </span>
+                  </div>
+
+                  {/* Edit Overlay on Hover */}
+                  <div className="absolute inset-0 bg-black/70 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <button
+                      onClick={() => navigate(`/create?edit=${post.id}`)}
+                      className="px-3 py-1.5 bg-white text-black rounded-lg text-xs font-bold hover:bg-gray-200 transition-colors"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onClick={async () => {
+                        if (confirm('Deseja deletar esta publicação?')) {
+                          await deletePost(post.id);
+                          await fetchPosts();
+                        }
+                      }}
+                      className="px-3 py-1.5 bg-red-500 text-white rounded-lg text-xs font-bold hover:bg-red-600 transition-colors"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Empty states */}
+            {activeTab === 'posts' && userPosts.length === 0 && (
+              <div className="col-span-full py-10 text-center text-muted-foreground">
+                <Grid size={40} className="mx-auto mb-2 opacity-30" />
+                <p className="text-sm">Nenhuma publicação ainda</p>
+              </div>
+            )}
+            {activeTab === 'saved' && savedPosts.length === 0 && (
+              <div className="col-span-full py-10 text-center text-muted-foreground">
+                <Bookmark size={40} className="mx-auto mb-2 opacity-30" />
+                <p className="text-sm">Nenhum post salvo</p>
+              </div>
+            )}
+            {activeTab === 'tagged' && (
+              <div className="col-span-full py-10 text-center text-muted-foreground">
+                <Tag size={40} className="mx-auto mb-2 opacity-30" />
+                <p className="text-sm">Nenhuma marcação</p>
+              </div>
+            )}
           </div>
         )}
       </div>

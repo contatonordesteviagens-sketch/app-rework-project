@@ -1,9 +1,12 @@
 import React, { useState } from 'react';
 import LoginForm from './LoginForm';
 import SignupForm from './SignupForm';
+import ResetPasswordForm from './ResetPasswordForm';
+
+type AuthState = 'LOGIN' | 'SIGNUP' | 'FORGOT_PASSWORD';
 
 const AuthPage: React.FC = () => {
-  const [isLogin, setIsLogin] = useState(true);
+  const [authState, setAuthState] = useState<AuthState>('LOGIN');
 
   return (
     <div className="min-h-screen bg-background max-w-md mx-auto flex flex-col items-center justify-center p-8 border-x border-border">
@@ -12,10 +15,16 @@ const AuthPage: React.FC = () => {
         b2bico 🚀
       </h1>
 
-      {isLogin ? (
-        <LoginForm onSwitchToSignup={() => setIsLogin(false)} />
-      ) : (
-        <SignupForm onSwitchToLogin={() => setIsLogin(true)} />
+      {authState === 'LOGIN' && (
+        <LoginForm onSwitchToSignup={(mode) => setAuthState(mode === 'FORGOT_PASSWORD' ? 'FORGOT_PASSWORD' : 'SIGNUP')} />
+      )}
+
+      {authState === 'SIGNUP' && (
+        <SignupForm onSwitchToLogin={() => setAuthState('LOGIN')} />
+      )}
+
+      {authState === 'FORGOT_PASSWORD' && (
+        <ResetPasswordForm onBack={() => setAuthState('LOGIN')} />
       )}
 
       {/* Footer */}

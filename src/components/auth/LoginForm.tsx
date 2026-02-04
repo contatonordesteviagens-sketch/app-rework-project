@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Loader2 } from 'lucide-react';
 
 interface LoginFormProps {
-  onSwitchToSignup: () => void;
+  onSwitchToSignup: (mode?: string) => void;
 }
 
 const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
@@ -21,8 +21,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
     const { error } = await signIn(email, password);
 
     if (error) {
-      setError(error.message === 'Invalid login credentials' 
-        ? 'Email ou senha incorretos' 
+      setError(error.message === 'Invalid login credentials'
+        ? 'Email ou senha incorretos'
         : error.message);
     }
 
@@ -37,8 +37,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
         </div>
       )}
 
-      <input 
-        type="email" 
+      <input
+        type="email"
         placeholder="Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
@@ -46,8 +46,8 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
         required
         disabled={isLoading}
       />
-      <input 
-        type="password" 
+      <input
+        type="password"
         placeholder="Senha"
         value={password}
         onChange={(e) => setPassword(e.target.value)}
@@ -55,8 +55,17 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
         required
         disabled={isLoading}
       />
-      
-      <button 
+      <div className="flex justify-end w-full">
+        <button
+          type="button"
+          onClick={() => onSwitchToSignup('FORGOT_PASSWORD')}
+          className="text-xs text-muted-foreground hover:text-accent font-medium mb-4"
+        >
+          Esqueci minha senha
+        </button>
+      </div>
+
+      <button
         type="submit"
         disabled={isLoading}
         className="w-full brand-gradient-bg text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"
@@ -77,7 +86,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
         <hr className="flex-1 border-border" />
       </div>
 
-      <button 
+      <button
         type="button"
         onClick={onSwitchToSignup}
         className="w-full flex items-center justify-center gap-2 text-sm font-bold text-accent hover:underline"

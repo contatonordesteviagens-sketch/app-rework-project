@@ -38,7 +38,7 @@ const PublicProfile: React.FC = () => {
 
             // Fetch profile by username
             const { data: profiles, error } = await supabase
-                .from('profiles')
+                .from('public_profiles' as any)
                 .select('*')
                 .eq('username', username)
                 .limit(1);

@@ -18,6 +18,9 @@ export interface Profile {
   completed_projects: number;
   instagram_handle: string;
   whatsapp: string;
+  affiliate_balance: number;
+  pix_key?: string;
+  pix_key_type?: string;
   category_emojis: Record<string, string>;
   level: number;
   xp: number;
@@ -25,6 +28,8 @@ export interface Profile {
   whatsapp_clicks: number;
   created_at: string;
   updated_at: string;
+  referral_code?: string;
+  referred_by?: string;
 }
 
 interface AuthContextType {
@@ -37,6 +42,8 @@ interface AuthContextType {
   signOut: () => Promise<void>;
   updateProfile: (updates: Partial<Profile>) => Promise<{ error: Error | null }>;
   refreshProfile: () => Promise<void>;
+  resetPassword: (email: string) => Promise<{ error: Error | null }>;
+  updatePassword: (password: string) => Promise<{ error: Error | null }>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -146,6 +153,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
   };
 
+  const resetPassword = async (email: string) => {
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/auth/update-password`,
+    });
+    return { error: error as Error | null };
+  };
+
+  const updatePassword = async (password: string) => {
+    const { error } = await supabase.auth.updateUser({ password });
+    return { error: error as Error | null };
+  };
+
   const updateProfile = async (updates: Partial<Profile>) => {
     if (!user) return { error: new Error('Not authenticated') };
 
@@ -171,7 +190,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signOut,
       updateProfile,
-      refreshProfile
+      refreshProfile,
+      resetPassword,
+      updatePassword
     }}>
       {children}
     </AuthContext.Provider>

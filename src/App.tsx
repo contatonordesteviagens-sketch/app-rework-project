@@ -12,6 +12,7 @@ import ProfileView from "@/components/ProfileView";
 import PublicProfile from "@/components/PublicProfile";
 import CreatePost from "@/components/CreatePost";
 import AuthPage from "@/components/auth/AuthPage";
+import UpdatePassword from "@/pages/UpdatePassword";
 import BuyCredits from "./pages/BuyCredits";
 import ChallengesPage from "./pages/Challenges";
 import Payment from "./pages/Payment";
@@ -45,6 +46,7 @@ function AppRoutes() {
 
         {/* Auth routes - redirect to login if not authenticated */}
         <Route path="auth" element={user ? <Navigate to="/" replace /> : <AuthPage />} />
+        <Route path="auth/update-password" element={<UpdatePassword />} />
 
         {/* Protected routes - require login */}
         <Route

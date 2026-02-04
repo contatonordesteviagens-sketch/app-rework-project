@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Heart, Star, Zap, MoreHorizontal, Pencil } from 'lucide-react';
+import { Heart, Star, Zap, MoreHorizontal, Pencil, MessageCircle, Instagram, User } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { DbPost, getCategoryLabel } from '@/hooks/usePosts';
 import { useAuth } from '@/hooks/useAuth';
@@ -60,11 +60,10 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
           </div>
 
           <div className="flex items-center gap-2">
-            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase whitespace-nowrap shadow-sm ${
-              post.type === 'SERVICE'
-                ? 'bg-primary/10 text-primary'
-                : 'bg-purple-500/10 text-purple-600'
-            }`}>
+            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase whitespace-nowrap shadow-sm ${post.type === 'SERVICE'
+              ? 'bg-primary/10 text-primary'
+              : 'bg-purple-500/10 text-purple-600'
+              }`}>
               {post.type === 'SERVICE' ? 'Profissional' : 'Vaga'}
             </span>
 
@@ -133,40 +132,66 @@ const PostCard: React.FC<PostCardProps> = ({ post, isFavorited, onBookmark, onHi
           )}
         </div>
 
-        {/* Actions Row */}
-        <div className="flex flex-col gap-3">
-          <ContactButtons
-            whatsapp={post.profile_whatsapp}
-            instagram={post.profile_instagram || post.instagram_handle}
-            compact={false}
-          />
+        {/* Contact Buttons - Explicit Implementation */}
+        <div className="flex gap-2 w-full">
+          {/* WhatsApp Button */}
+          <button
+            onClick={() => {
+              if (!post.profile_whatsapp) {
+                // Try fallback or show error
+                // toast({ title: "Indisponível", description: "WhatsApp não informado." });
+                // Actually, let's assume it exists or disable?
+                return;
+              }
+              window.open(`https://wa.me/${post.profile_whatsapp.replace(/\D/g, '')}?text=Olá, vi seu post "${post.title || 'no B2bico'}"`, '_blank');
+            }}
+            disabled={!post.profile_whatsapp}
+            className="flex-1 flex items-center justify-center gap-2 py-3 px-3 bg-green-500 hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-xl font-bold text-xs transition-colors shadow-sm"
+          >
+            <MessageCircle size={18} /> {post.profile_whatsapp ? 'WhatsApp' : 'Sem WhatsApp'}
+          </button>
 
-          <div className="flex items-center justify-between gap-3 mt-1">
+          {/* Instagram Button */}
+          {(post.profile_instagram || post.instagram_handle) && (
             <button
-              onClick={onBookmark}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border hover:bg-secondary transition-all text-xs font-bold group ${
-                isFavorited ? 'border-red-200 bg-red-50 text-red-600' : 'border-border text-muted-foreground'
-              }`}
+              onClick={() => {
+                let handle = (post.profile_instagram || post.instagram_handle || '').replace('@', '').trim();
+                if (handle.startsWith('http')) window.open(handle, '_blank');
+                else window.open(`https://instagram.com/${handle}`, '_blank');
+              }}
+              className="flex-1 flex items-center justify-center gap-2 py-3 px-3 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 text-white rounded-xl font-bold text-xs transition-colors shadow-sm"
+              title="Instagram"
             >
-              <Heart
-                size={16}
-                className={`transition-transform group-hover:scale-110 ${isFavorited ? 'text-red-500 fill-red-500' : ''}`}
-              />
-              {isFavorited ? 'Salvo' : 'Salvar'}
+              <Instagram size={18} /> Instagram
             </button>
+          )}
+        </div>
 
-            {post.type === 'SERVICE' && !post.is_highlighted && (
-              <button
-                onClick={onHighlight}
-                className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-accent/30 bg-accent/5 hover:bg-accent/10 text-accent-foreground text-xs font-bold transition-all group"
-              >
-                <Zap size={14} className="group-hover:text-amber-500 transition-colors" /> Impulsionar
-              </button>
-            )}
-          </div>
+        <div className="flex items-center justify-between gap-3 mt-1">
+          <button
+            onClick={onBookmark}
+            className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border hover:bg-secondary transition-all text-xs font-bold group ${isFavorited ? 'border-red-200 bg-red-50 text-red-600' : 'border-border text-muted-foreground'
+              }`}
+          >
+            <Heart
+              size={16}
+              className={`transition-transform group-hover:scale-110 ${isFavorited ? 'text-red-500 fill-red-500' : ''}`}
+            />
+            {isFavorited ? 'Salvo' : 'Salvar'}
+          </button>
+
+          {post.type === 'SERVICE' && !post.is_highlighted && (
+            <button
+              onClick={onHighlight}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-accent/30 bg-accent/5 hover:bg-accent/10 text-accent-foreground text-xs font-bold transition-all group"
+            >
+              <Zap size={14} className="group-hover:text-amber-500 transition-colors" /> Impulsionar
+            </button>
+          )}
         </div>
       </div>
     </div>
+    </div >
   );
 };
 

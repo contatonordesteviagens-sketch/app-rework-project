@@ -219,16 +219,17 @@ const PublicProfile: React.FC = () => {
                     <div className="flex flex-col gap-4 py-4 px-2 md:px-0">
                         {posts.length > 0 ? (
                             posts.map(post => (
-                                // Inject profile data into post since we are on the profile page
                                 <PostCard
                                     key={post.id}
                                     post={{
                                         ...post,
                                         profile_name: profile.name,
                                         profile_username: profile.username,
-                                        profile_avatar: undefined, // Emoji handles avatar
-                                        profile_emoji: profile.profile_emoji // Pass emoji if PostCard supports it (it should)
+                                        profile_avatar: undefined
                                     }}
+                                    isFavorited={false}
+                                    onBookmark={() => {}}
+                                    onHighlight={() => {}}
                                 />
                             ))
                         ) : (

@@ -6,6 +6,7 @@ import {
   CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy 
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useNotifications } from '@/hooks/useNotifications';
 import { useTheme } from '@/contexts/ThemeContext';
 import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
@@ -16,7 +17,8 @@ import AdminSeeder from './AdminSeeder';
 const Layout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { profile, signOut } = useAuth();
+  const { profile, isLoading, signOut } = useAuth();
+  const { unreadCount } = useNotifications();
   const { theme, toggleTheme } = useTheme();
   const isActive = (path: string) => location.pathname === path;
 
@@ -151,8 +153,8 @@ const Layout: React.FC = () => {
             >
               <div className={`p - 2.5 rounded - xl transition - all ${
   isActive('/create')
-  ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white scale-105 shadow-lg'
-  : 'bg-transparent text-muted-foreground'
+    ? 'bg-gradient-to-r from-purple-600 to-pink-600 text-white scale-105 shadow-lg'
+    : 'bg-transparent text-muted-foreground'
 } `}>
                 <PlusSquare size={22} strokeWidth={2.5} />
               </div>
@@ -183,8 +185,8 @@ const Layout: React.FC = () => {
             >
               <div className={`w - 8 h - 8 rounded - full flex items - center justify - center text - xl transition - all ${
   isActive('/profile')
-  ? 'border-2 border-foreground scale-105'
-  : 'border-2 border-transparent'
+    ? 'border-2 border-foreground scale-105'
+    : 'border-2 border-transparent'
 } `}>
                 <div className="w-full h-full rounded-full bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
                   🧑‍💼

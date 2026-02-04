@@ -101,8 +101,15 @@ const PublicProfile: React.FC = () => {
 
     const handleInstagram = () => {
         if (profile?.instagram_handle) {
-            const handle = profile.instagram_handle.replace('@', '');
-            window.open(`https://instagram.com/${handle}`, '_blank');
+            let handle = profile.instagram_handle.replace('@', '').trim();
+            // Check if it's already a full URL
+            if (handle.startsWith('http://') || handle.startsWith('https://')) {
+                window.open(handle, '_blank');
+            } else if (handle.startsWith('instagram.com')) {
+                window.open(`https://${handle}`, '_blank');
+            } else {
+                window.open(`https://instagram.com/${handle}`, '_blank');
+            }
         }
     };
 
@@ -228,8 +235,8 @@ const PublicProfile: React.FC = () => {
                                         profile_avatar: undefined
                                     }}
                                     isFavorited={false}
-                                    onBookmark={() => {}}
-                                    onHighlight={() => {}}
+                                    onBookmark={() => { }}
+                                    onHighlight={() => { }}
                                 />
                             ))
                         ) : (

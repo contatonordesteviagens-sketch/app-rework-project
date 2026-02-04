@@ -1,8 +1,9 @@
 import React from 'react';
 import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
-  Home, PlusSquare, User, Menu, X, LogOut, Settings,
-  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon
+  Home, PlusSquare, User, Menu, X, LogOut, Settings as SettingsIcon,
+  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon, Star
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';

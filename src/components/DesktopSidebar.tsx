@@ -1,11 +1,6 @@
-<<<<<<< HEAD
-```
-=======
 import React from 'react';
->>>>>>> 9966897b954f69bed348747eeec486daef8fc2a2
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Home, PlusSquare, User, LogOut, Trophy, CreditCard, Settings, Star } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
 import { useAuth } from '@/hooks/useAuth';
 
 const DesktopSidebar: React.FC = () => {
@@ -30,42 +25,51 @@ const DesktopSidebar: React.FC = () => {
 
   const navItems = [
     { path: '/', icon: Home, label: 'Feed Principal' },
-    { path: '/create', icon: PlusSquare, label: 'Criar' },
-    { path: '/profile', icon: User, label: 'Perfil' },
+    { path: '/create', icon: PlusSquare, label: 'Criar Publicação' },
+    { path: '/challenges', icon: Trophy, label: 'Desafios & XP' },
+    { path: '/ranking', icon: Star, label: 'Ranking Mensal' },
+    { path: '/profile', icon: User, label: 'Meu Perfil' },
+    { path: '/credits', icon: CreditCard, label: 'Comprar Créditos' },
     // Only show admin link if user is admin
     ...(isAdmin ? [{ path: '/admin', icon: User, label: 'PAINEL ADMINISTRATIVO' }] : []),
   ];
 
   return (
     <aside className="hidden md:flex flex-col w-64 lg:w-72 h-screen sticky top-0 bg-card border-r border-border">
-      {/* Logo */}
-      <div className="p-6 border-b border-border/50">
-        <Link to="/" className="px-6 py-6 flex items-center gap-2">
-          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
-            B2bico
-          </h1>
-        </Link>
-        <p className="text-xs text-muted-foreground font-bold tracking-wide uppercase">
-          Marketplace Digital
-        </p>
+      {/* Brand */}
+      <div className="p-6">
+        <h1 className="text-2xl font-black bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
+          B2bico
+        </h1>
+        <p className="text-xs text-muted-foreground font-medium tracking-widest mt-1">MARKETPLACE DIGITAL</p>
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-4 overflow-y-auto hide-scrollbar">
-        <ul className="space-y-1 mb-6">
-          {navItems.map(({ path, icon: Icon, label }) => (
-            <li key={path}>
-              <Link
-                to={path}
-                onClick={(e) => handleNavClick(path, e)}
-                className={`flex items - center gap - 3 px - 4 py - 3 rounded - xl transition - all ${ isActive(path) ? 'bg-accent text-accent-foreground font-bold shadow-sm' : 'text-foreground hover:bg-secondary' } `}
-              >
-                <Icon size={22} strokeWidth={isActive(path) ? 2.5 : 2} />
-                <span className="text-sm font-semibold">{label}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <nav className="flex-1 px-3 space-y-1 overflow-y-auto">
+        {navItems.map((item) => (
+          <Link
+            key={item.path}
+            to={item.path}
+            onClick={(e) => handleNavClick(item.path, e)}
+            className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${isActive(item.path)
+                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-bold'
+                : 'text-muted-foreground hover:bg-secondary hover:text-foreground hover:pl-5'
+              }`}
+          >
+            <item.icon size={20} strokeWidth={isActive(item.path) ? 2.5 : 2} />
+            <span className="text-sm">{item.label}</span>
+          </Link>
+        ))}
+
+        <div className="my-4 border-t border-border/50 mx-4" />
+
+        <Link
+          to="/settings"
+          className="flex items-center gap-3 px-4 py-3 rounded-xl text-muted-foreground hover:bg-secondary hover:text-foreground transition-all"
+        >
+          <Settings size={20} />
+          <span className="text-sm">Configurações</span>
+        </Link>
       </nav>
 
       {/* User section */}
@@ -93,19 +97,9 @@ const DesktopSidebar: React.FC = () => {
               <p className="text-2xs text-muted-foreground truncate">
                 @{profile?.username || 'user'}
               </p>
-              {/* Level Badge */}
               {(profile as any)?.level && (
                 <span className="text-[10px] bg-yellow-500/10 text-yellow-600 px-1.5 py-0.5 rounded font-black uppercase tracking-wider flex items-center gap-0.5">
                   ⭐ Nv.{(profile as any)?.level || 1}
-                </span>
-              )}
-              {profile?.type === 'PROFESSIONAL' ? (
-                <span className="text-[10px] bg-accent/10 text-accent px-1.5 py-0.5 rounded font-black uppercase tracking-wider">
-                  PRO ⭐
-                </span>
-              ) : (
-                <span className="text-[10px] bg-secondary text-muted-foreground px-1.5 py-0.5 rounded font-black uppercase tracking-wider">
-                  FREE
                 </span>
               )}
             </div>

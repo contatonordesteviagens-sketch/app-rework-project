@@ -11,7 +11,7 @@ import { useAuth } from '@/hooks/useAuth';
 import ContactButtons from './ContactButtons';
 import PostCard from './PostCard';
 import { FeedSkeleton } from './FeedSkeleton';
-import TopProfessionals from './TopProfessionals';
+import { FeedSkeleton } from './FeedSkeleton';
 
 interface FilterState {
   search: string;

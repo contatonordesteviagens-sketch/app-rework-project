@@ -16,6 +16,7 @@ import BuyCredits from "./pages/BuyCredits";
 import ChallengesPage from "./pages/Challenges";
 import Payment from "./pages/Payment";
 import TopProfessionalsPage from "./pages/TopProfessionalsPage";
+import Settings from "./pages/Settings";
 import AdminSeeder from "@/components/AdminSeeder";
 import AdminDashboard from "@/pages/AdminDashboard";
 import AdminGuard from "@/components/AdminGuard";
@@ -61,6 +62,10 @@ function AppRoutes() {
         <Route
           path="challenges"
           element={user ? <ChallengesPage /> : <Navigate to="/auth" replace />}
+        />
+        <Route
+          path="settings"
+          element={user ? <Settings /> : <Navigate to="/auth" replace />}
         />
         <Route
           path="ranking"

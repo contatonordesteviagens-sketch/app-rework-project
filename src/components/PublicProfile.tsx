@@ -173,32 +173,37 @@ const PublicProfile: React.FC = () => {
                 </div>
 
                 {/* Minimalist Action Bar */}
-                <div className="flex items-center justify-center gap-3 w-full max-w-xs mb-10">
-                    <button
-                        onClick={handleWhatsApp}
-                        className="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 bg-foreground text-background hover:opacity-90 rounded-full font-bold text-sm transition-all shadow-sm"
-                    >
-                        <MessageCircle size={18} />
-                        WhatsApp
-                    </button>
+                <div className="flex flex-col gap-3 w-full max-w-sm mb-10 px-4">
+                    <div className="flex gap-3 w-full">
+                        {/* WhatsApp Button - Main Action */}
+                        <button
+                            onClick={handleWhatsApp}
+                            className="flex-1 flex items-center justify-center gap-2 py-3 px-4 bg-green-500 text-white hover:bg-green-600 rounded-xl font-bold text-sm transition-all shadow-lg shadow-green-500/20 active:scale-95"
+                        >
+                            <MessageCircle size={20} />
+                            WhatsApp
+                        </button>
 
+                        {/* Save Button */}
+                        <button
+                            onClick={() => toast({ title: "Salvo", description: "Perfil salvo nos favoritos." })}
+                            className="p-3 bg-secondary text-foreground hover:bg-secondary/80 rounded-xl border border-border transition-all active:scale-95"
+                            title="Salvar Perfil"
+                        >
+                            <Bookmark size={20} />
+                        </button>
+                    </div>
+
+                    {/* Instagram Button - Secondary but Prominent */}
                     {profile.instagram_handle && (
                         <button
                             onClick={handleInstagram}
-                            className="p-2.5 bg-secondary text-foreground hover:bg-secondary/80 rounded-full border border-border transition-all"
-                            title="Instagram"
+                            className="w-full flex items-center justify-center gap-2 py-3 px-4 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-pink-500/20 active:scale-95"
                         >
                             <Instagram size={20} />
+                            Ver no Instagram
                         </button>
                     )}
-
-                    <button
-                        onClick={() => toast({ title: "Salvo", description: "Perfil salvo nos favoritos." })}
-                        className="p-2.5 bg-secondary text-foreground hover:bg-secondary/80 rounded-full border border-border transition-all"
-                        title="Salvar Perfil"
-                    >
-                        <Bookmark size={20} />
-                    </button>
                 </div>
             </div>
 

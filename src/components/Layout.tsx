@@ -1,15 +1,14 @@
 import React from 'react';
 import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { 
-  Home, PlusSquare, User, Menu, X, LogOut, Settings, 
-  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon 
+import {
+  Home, PlusSquare, User, Menu, X, LogOut, Settings,
+  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useTheme } from '@/contexts/ThemeContext';
 import DesktopSidebar from './DesktopSidebar';
 import OnboardingTutorial from './OnboardingTutorial';
-import TopProfessionals from './TopProfessionals';
 import Footer from './Footer';
 
 const Layout: React.FC = () => {
@@ -34,12 +33,72 @@ const Layout: React.FC = () => {
       {/* Main content area */}
       <div className="flex-1 flex flex-col max-w-full md:max-w-none">
         {/* Mobile Header - hidden on desktop */}
+        {/* Mobile Header - hidden on desktop */}
         <header className="md:hidden sticky top-0 z-50 bg-card/95 backdrop-blur-md border-b border-border px-4 py-3 flex justify-between items-center h-16 safe-top shadow-sm">
-          <Link to="/" className="text-xl font-semibold tracking-tight text-foreground">
-            B2bico
-          </Link>
           <div className="flex items-center gap-3">
-            {/* Theme Toggle */}
+            {/* Mobile Menu Trigger */}
+            <Sheet>
+              <SheetTrigger asChild>
+                <button className="p-2 -ml-2 hover:bg-secondary rounded-full">
+                  <Menu size={24} />
+                </button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[80%] sm:w-[350px] p-0">
+                <div className="flex flex-col h-full bg-card">
+                  <div className="p-6 border-b border-border/50">
+                    <h2 className="text-xl font-black bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">B2bico</h2>
+                    <p className="text-xs text-muted-foreground font-medium tracking-widest mt-1">MENU PRINCIPAL</p>
+                  </div>
+                  <nav className="flex-1 p-4 overflow-y-auto">
+                    <ul className="space-y-2">
+                      <li>
+                        <Link to="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-secondary transition-colors">
+                          <Home size={20} /> <span className="font-semibold">Início</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/challenges" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-secondary transition-colors">
+                          <Trophy size={20} /> <span className="font-semibold">Desafios</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/ranking" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-secondary transition-colors">
+                          <Star size={20} /> <span className="font-semibold">Ranking Mensal</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/settings" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-secondary transition-colors">
+                          <SettingsIcon size={20} /> <span className="font-semibold">Configurações</span>
+                        </Link>
+                      </li>
+                    </ul>
+                  </nav>
+                  <div className="p-4 border-t border-border">
+                    <div className="bg-secondary/50 p-4 rounded-xl mb-4">
+                      <p className="text-xs uppercase font-bold text-muted-foreground mb-1">Seus Créditos</p>
+                      <p className="text-2xl font-black">{profile?.credits || 0}</p>
+                    </div>
+                    {profile ? (
+                      <button onClick={signOut} className="w-full flex items-center justify-center gap-2 p-3 text-red-500 hover:bg-red-500/10 rounded-xl font-bold transition-colors">
+                        <LogOut size={20} /> Sair
+                      </button>
+                    ) : (
+                      <Link to="/auth" className="block w-full text-center p-3 brand-gradient-bg text-white rounded-xl font-bold">
+                        Entrar
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              </SheetContent>
+            </Sheet>
+
+            <Link to="/" className="text-xl font-semibold tracking-tight text-foreground">
+              B2bico
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-3">
+            {/* Theme Toggle & Credits */}
             <button
               onClick={toggleTheme}
               className="p-2 hover:bg-secondary rounded-full transition-colors"
@@ -51,19 +110,11 @@ const Layout: React.FC = () => {
                 <Moon size={20} className="text-slate-700" />
               )}
             </button>
-
-            {profile ? (
+            {profile && (
               <div className="flex flex-col items-end leading-none bg-secondary px-3 py-1.5 rounded-xl border border-border/50">
                 <span className="text-2xs uppercase font-black text-muted-foreground/70">Créditos</span>
                 <span className="text-xs font-black text-foreground">{profile.credits || 0}</span>
               </div>
-            ) : (
-              <Link
-                to="/auth"
-                className="px-4 py-2 brand-gradient-bg text-white text-xs font-bold rounded-full shadow-lg hover:opacity-90 transition-all active:scale-95"
-              >
-                Entrar
-              </Link>
             )}
           </div>
         </header>
@@ -117,10 +168,14 @@ const Layout: React.FC = () => {
             </div>
 
             {/* Right Sidebar - only on home page, hidden on mobile */}
+            {/* Right Sidebar - only on home page, hidden on mobile */}
             {location.pathname === '/' && (
-              <aside className="hidden md:block w-80 sticky top-24 self-start">
-                <TopProfessionals />
-              </aside>
+              <div className="hidden md:block w-80 sticky top-24 self-start space-y-4">
+                <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+                  <h3 className="font-bold text-sm mb-2">Anúncios & Vagas</h3>
+                  <p className="text-xs text-muted-foreground">Encontre as melhores oportunidades aqui.</p>
+                </div>
+              </div>
             )}
           </div>
         </main>

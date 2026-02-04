@@ -13,11 +13,19 @@ interface Challenge {
     icon: string;
 }
 
+type LeaderboardUser = {
+    name: string;
+    username: string;
+    level: number | null;
+    xp: number | null;
+    avatar: string | null;
+};
+
 const GamificationPanel: React.FC = () => {
     const { profile } = useAuth();
     const [dailyChallenges, setDailyChallenges] = useState<Challenge[]>([]);
     const [streak, setStreak] = useState(0);
-    const [leaderboard, setLeaderboard] = useState<any[]>([]);
+    const [leaderboard, setLeaderboard] = useState<LeaderboardUser[]>([]);
 
     useEffect(() => {
         if (profile?.user_id) {
@@ -71,12 +79,13 @@ const GamificationPanel: React.FC = () => {
     const loadLeaderboard = async () => {
         const { data } = await supabase
             .from('profiles')
-            .select('name, username, level, xp, profile_emoji')
+            // NOTE: profile_emoji is not part of the current profiles schema/types.
+            .select('name, username, level, xp, avatar')
             .order('xp', { ascending: false })
             .limit(10);
 
         if (data) {
-            setLeaderboard(data);
+            setLeaderboard(data as LeaderboardUser[]);
         }
     };
 
@@ -189,7 +198,16 @@ const GamificationPanel: React.FC = () => {
                             </div>
 
                             <div className="flex items-center gap-2 flex-1">
-                                <span className="text-2xl">{user.profile_emoji || '🧑‍💼'}</span>
+                                {user.avatar ? (
+                                    <img
+                                        src={user.avatar}
+                                        alt={`Avatar de ${user.name}`}
+                                        className="w-9 h-9 rounded-full object-cover border border-border"
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    <span className="text-2xl">🧑‍💼</span>
+                                )}
                                 <div className="flex-1 min-w-0">
                                     <p className="text-sm font-bold truncate">{user.name}</p>
                                     <p className="text-xs text-muted-foreground">Nível {user.level || 1}</p>

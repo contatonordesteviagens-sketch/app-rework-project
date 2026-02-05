@@ -66,6 +66,15 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
       </div>
 
       <button
+        type="button"
+        onClick={() => onSwitchToSignup('MAGIC_LINK')}
+        className="w-full bg-secondary text-foreground font-bold py-3 rounded-xl text-sm hover:bg-secondary/80 transition-opacity mb-2 flex items-center justify-center gap-2"
+        disabled={isLoading}
+      >
+        ✨ Entrar sem senha
+      </button>
+
+      <button
         type="submit"
         disabled={isLoading}
         className="w-full brand-gradient-bg text-white font-bold py-3 rounded-xl text-sm hover:opacity-90 transition-opacity shadow-lg disabled:opacity-50 flex items-center justify-center gap-2"

@@ -2,8 +2,9 @@ import React, { useState } from 'react';
 import LoginForm from './LoginForm';
 import SignupForm from './SignupForm';
 import ResetPasswordForm from './ResetPasswordForm';
+import MagicLinkForm from './MagicLinkForm';
 
-type AuthState = 'LOGIN' | 'SIGNUP' | 'FORGOT_PASSWORD';
+type AuthState = 'LOGIN' | 'SIGNUP' | 'FORGOT_PASSWORD' | 'MAGIC_LINK';
 
 const AuthPage: React.FC = () => {
   const [authState, setAuthState] = useState<AuthState>('LOGIN');
@@ -12,11 +13,15 @@ const AuthPage: React.FC = () => {
     <div className="min-h-screen bg-background max-w-md mx-auto flex flex-col items-center justify-center p-8 border-x border-border">
       {/* Logo */}
       <h1 className="text-4xl font-black tracking-tighter italic brand-gradient-text mb-10">
-        b2bico 🚀
+        b2bico 🚀 ⭐
       </h1>
 
       {authState === 'LOGIN' && (
-        <LoginForm onSwitchToSignup={(mode) => setAuthState(mode === 'FORGOT_PASSWORD' ? 'FORGOT_PASSWORD' : 'SIGNUP')} />
+        <LoginForm onSwitchToSignup={(mode) => {
+          if (mode === 'FORGOT_PASSWORD') setAuthState('FORGOT_PASSWORD');
+          else if (mode === 'MAGIC_LINK') setAuthState('MAGIC_LINK');
+          else setAuthState('SIGNUP');
+        }} />
       )}
 
       {authState === 'SIGNUP' && (
@@ -25,6 +30,10 @@ const AuthPage: React.FC = () => {
 
       {authState === 'FORGOT_PASSWORD' && (
         <ResetPasswordForm onBack={() => setAuthState('LOGIN')} />
+      )}
+
+      {authState === 'MAGIC_LINK' && (
+        <MagicLinkForm onBack={() => setAuthState('LOGIN')} />
       )}
 
       {/* Footer */}

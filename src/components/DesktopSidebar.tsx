@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Home, PlusSquare, User, LogOut, Trophy, CreditCard, Settings, Star } from 'lucide-react';
+import { Home, PlusSquare, User, LogOut, Trophy, CreditCard, Settings, Star, Gift } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 const DesktopSidebar: React.FC = () => {
@@ -28,6 +28,7 @@ const DesktopSidebar: React.FC = () => {
     { path: '/create', icon: PlusSquare, label: 'Criar Publicação' },
     { path: '/challenges', icon: Trophy, label: 'Desafios & XP' },
     { path: '/ranking', icon: Star, label: 'Ranking Mensal' },
+    { path: '/affiliate', icon: Gift, label: 'Indique e Ganhe' },
     { path: '/profile', icon: User, label: 'Meu Perfil' },
     { path: '/credits', icon: CreditCard, label: 'Comprar Créditos' },
     // Only show admin link if user is admin
@@ -38,8 +39,8 @@ const DesktopSidebar: React.FC = () => {
     <aside className="hidden md:flex flex-col w-64 lg:w-72 h-screen sticky top-0 bg-card border-r border-border">
       {/* Brand */}
       <div className="p-6">
-        <h1 className="text-2xl font-black bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">
-          B2bico
+        <h1 className="text-2xl font-black bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent flex items-center gap-2">
+          B2bico ⭐⭐
         </h1>
         <p className="text-xs text-muted-foreground font-medium tracking-widest mt-1">MARKETPLACE DIGITAL</p>
       </div>
@@ -52,8 +53,8 @@ const DesktopSidebar: React.FC = () => {
             to={item.path}
             onClick={(e) => handleNavClick(item.path, e)}
             className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group ${isActive(item.path)
-                ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-bold'
-                : 'text-muted-foreground hover:bg-secondary hover:text-foreground hover:pl-5'
+              ? 'bg-primary text-primary-foreground shadow-md shadow-primary/20 font-bold'
+              : 'text-muted-foreground hover:bg-secondary hover:text-foreground hover:pl-5'
               }`}
           >
             <item.icon size={20} strokeWidth={isActive(item.path) ? 2.5 : 2} />

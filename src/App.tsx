@@ -23,6 +23,7 @@ import AdminDashboard from "@/pages/AdminDashboard";
 import AdminGuard from "@/components/AdminGuard";
 import Terms from "@/pages/Terms";
 import PrivacyPolicy from "@/pages/PrivacyPolicy";
+import AffiliatePage from "@/pages/AffiliatePage";
 
 const queryClient = new QueryClient();
 
@@ -64,6 +65,10 @@ function AppRoutes() {
         <Route
           path="challenges"
           element={user ? <ChallengesPage /> : <Navigate to="/auth" replace />}
+        />
+        <Route
+          path="affiliate"
+          element={user ? <AffiliatePage /> : <Navigate to="/auth" replace />}
         />
         <Route
           path="settings"

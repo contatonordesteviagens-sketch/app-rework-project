@@ -3,7 +3,7 @@ import { Outlet, Link, NavLink, useLocation, useNavigate } from 'react-router-do
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import {
   Home, PlusSquare, User, Menu, X, LogOut, Settings as SettingsIcon,
-  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon, Star
+  CreditCard, LayoutDashboard, Gem, ChevronRight, Bell, Trophy, Sun, Moon, Star, Gift
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNotifications } from '@/hooks/useNotifications';
@@ -47,7 +47,7 @@ const Layout: React.FC = () => {
               <SheetContent side="left" className="w-[80%] sm:w-[350px] p-0">
                 <div className="flex flex-col h-full bg-card">
                   <div className="p-6 border-b border-border/50">
-                    <h2 className="text-xl font-black bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent">B2bico</h2>
+                    <h2 className="text-xl font-black bg-gradient-to-r from-primary to-purple-600 bg-clip-text text-transparent flex items-center gap-2">B2bico ⭐⭐</h2>
                     <p className="text-xs text-muted-foreground font-medium tracking-widest mt-1">MENU PRINCIPAL</p>
                   </div>
                   <nav className="flex-1 p-4 overflow-y-auto">
@@ -65,6 +65,11 @@ const Layout: React.FC = () => {
                       <li>
                         <Link to="/ranking" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-secondary transition-colors">
                           <Star size={20} /> <span className="font-semibold">Ranking Mensal</span>
+                        </Link>
+                      </li>
+                      <li>
+                        <Link to="/affiliate" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-secondary transition-colors">
+                          <Gift size={20} /> <span className="font-semibold">Indique e Ganhe</span>
                         </Link>
                       </li>
                       <li>
